@@ -1,0 +1,110 @@
+{
+  "startDate": "2026-03-30",
+  "vision": {
+    "purpose": "让更多人照见自己，关爱自己。不教人怎么活，通过自己的绽放让人照见自己。",
+    "vision15": "带着老婆和 Edan，从美墨边境走完太平洋屋脊步道（PCT）。\n\n这意味着：绝对的时间自由、被动收入覆盖全家生活、极佳的身体素质、深度的家庭连接。",
+    "vision3": "2029 年：\n- 副业收入每月 $5,000，覆盖家庭基本开支\n- 每天睡 6-8 小时，每周运动成为固定习惯\n- Edan 4.5 岁，与老婆找到互相尊重的节奏\n- 稳定的「AI + 自我成长」内容风格",
+    "vision12w": "目标 1：YouTube 发布 60 支视频\n目标 2：跑步 Zone 2 配速达到 9\n目标 3：引体向上 15 个 + 俯卧撑 50 个"
+  },
+  "goals": [
+    {
+      "title": "YouTube 60 支视频",
+      "target": 60,
+      "current": 8,
+      "unit": "支",
+      "tactics": [
+        { "id": "t_yt1", "text": "周一至周五通勤时按下录音键，无论有无灵感，录制真实想法" },
+        { "id": "t_yt2", "text": "回家后 AI 后期一键发布（零后期）" }
+      ]
+    },
+    {
+      "title": "Zone 2 配速 9",
+      "target": 9,
+      "current": 0,
+      "unit": "min/km",
+      "tactics": [
+        { "id": "t_run1", "text": "周二下班后 5-6PM 跑步 1 小时（Zone 2 心率）" },
+        { "id": "t_run2", "text": "周六、周日各跑步 1 小时（Zone 2 心率）" }
+      ]
+    },
+    {
+      "title": "引体向上 15 + 俯卧撑 50",
+      "target": 15,
+      "current": 0,
+      "unit": "个(引体)",
+      "tactics": [
+        { "id": "t_push1", "text": "每天早上起床后做俯卧撑，从 20 个开始每天 +1" },
+        { "id": "t_pull1", "text": "每周三次带老婆孩子去健身房，完成引体向上训练" },
+        { "id": "t_sleep1", "text": "每晚保证 6-8 小时睡眠，配合 5AM 起床倒推就寝时间" }
+      ]
+    }
+  ],
+  "scorecard": {
+    "w1": {
+      "checks": { "t_yt1": true, "t_yt2": true, "t_run1": false, "t_run2": false, "t_push1": false, "t_pull1": false, "t_sleep1": false },
+      "notes": "Week 1 超额完成 YouTube（8支）。健康目标从 Week 2 开始正式追踪。"
+    }
+  },
+  "idealWeek": {
+    "0-5": { "cat": "strategic", "label": "战略块 + 俯卧撑" },
+    "1-5": { "cat": "strategic", "label": "战略块 + 俯卧撑" },
+    "2-5": { "cat": "strategic", "label": "战略块 + 俯卧撑" },
+    "3-5": { "cat": "strategic", "label": "战略块 + 俯卧撑" },
+    "4-5": { "cat": "strategic", "label": "战略块 + 俯卧撑" },
+    "0-6": { "cat": "strategic", "label": "通勤录音" },
+    "1-6": { "cat": "strategic", "label": "通勤录音" },
+    "2-6": { "cat": "strategic", "label": "通勤录音" },
+    "3-6": { "cat": "strategic", "label": "通勤录音" },
+    "4-6": { "cat": "strategic", "label": "通勤录音" },
+    "0-7": { "cat": "work", "label": "上班" }, "0-8": { "cat": "work", "label": "上班" }, "0-9": { "cat": "work", "label": "上班" },
+    "0-10": { "cat": "work", "label": "上班" }, "0-11": { "cat": "work", "label": "上班" },
+    "0-13": { "cat": "work", "label": "上班" }, "0-14": { "cat": "work", "label": "上班" }, "0-15": { "cat": "work", "label": "上班" },
+    "1-7": { "cat": "work", "label": "上班" }, "1-8": { "cat": "work", "label": "上班" }, "1-9": { "cat": "work", "label": "上班" },
+    "1-10": { "cat": "work", "label": "上班" }, "1-11": { "cat": "work", "label": "上班" },
+    "1-13": { "cat": "work", "label": "上班" }, "1-14": { "cat": "work", "label": "上班" }, "1-15": { "cat": "work", "label": "上班" },
+    "2-7": { "cat": "work", "label": "上班" }, "2-8": { "cat": "work", "label": "上班" }, "2-9": { "cat": "work", "label": "上班" },
+    "2-10": { "cat": "work", "label": "上班" }, "2-11": { "cat": "work", "label": "上班" },
+    "2-13": { "cat": "work", "label": "上班" }, "2-14": { "cat": "work", "label": "上班" }, "2-15": { "cat": "work", "label": "上班" },
+    "3-7": { "cat": "work", "label": "上班" }, "3-8": { "cat": "work", "label": "上班" }, "3-9": { "cat": "work", "label": "上班" },
+    "3-10": { "cat": "work", "label": "上班" }, "3-11": { "cat": "work", "label": "上班" },
+    "3-13": { "cat": "work", "label": "上班" }, "3-14": { "cat": "work", "label": "上班" }, "3-15": { "cat": "work", "label": "上班" },
+    "4-7": { "cat": "work", "label": "上班" }, "4-8": { "cat": "work", "label": "上班" }, "4-9": { "cat": "work", "label": "上班" },
+    "4-10": { "cat": "work", "label": "上班" }, "4-11": { "cat": "work", "label": "上班" },
+    "4-13": { "cat": "work", "label": "上班" }, "4-14": { "cat": "work", "label": "上班" }, "4-15": { "cat": "work", "label": "上班" },
+    "0-12": { "cat": "buffer", "label": "缓冲块（处理消息）" },
+    "1-12": { "cat": "buffer", "label": "缓冲块（处理消息）" },
+    "2-12": { "cat": "buffer", "label": "缓冲块（处理消息）" },
+    "3-12": { "cat": "buffer", "label": "缓冲块（处理消息）" },
+    "4-12": { "cat": "buffer", "label": "缓冲块（处理消息）" },
+    "0-16": { "cat": "strategic", "label": "AI 后期一键发布" },
+    "1-16": { "cat": "strategic", "label": "AI 后期一键发布" },
+    "2-16": { "cat": "strategic", "label": "AI 后期一键发布" },
+    "3-16": { "cat": "strategic", "label": "AI 后期一键发布" },
+    "4-16": { "cat": "strategic", "label": "AI 后期一键发布" },
+    "0-17": { "cat": "breakout", "label": "健身房（全家）" },
+    "2-17": { "cat": "breakout", "label": "健身房（全家）" },
+    "4-17": { "cat": "breakout", "label": "健身房（全家）" },
+    "1-17": { "cat": "breakout", "label": "跑步 1h Zone 2" },
+    "5-9": { "cat": "breakout", "label": "跑步 1h Zone 2" },
+    "6-9": { "cat": "breakout", "label": "跑步 1h Zone 2" },
+    "5-5": { "cat": "strategic", "label": "俯卧撑" },
+    "6-5": { "cat": "family", "label": "突破块 — 全天陪家人" },
+    "6-6": { "cat": "family", "label": "突破块" }, "6-7": { "cat": "family", "label": "突破块" },
+    "6-8": { "cat": "family", "label": "突破块" },
+    "6-10": { "cat": "family", "label": "突破块" }, "6-11": { "cat": "family", "label": "突破块" },
+    "6-12": { "cat": "family", "label": "突破块" }, "6-13": { "cat": "family", "label": "突破块" },
+    "6-14": { "cat": "family", "label": "突破块" }, "6-15": { "cat": "family", "label": "突破块" },
+    "6-16": { "cat": "family", "label": "突破块" }, "6-17": { "cat": "family", "label": "突破块" },
+    "0-18": { "cat": "family", "label": "家庭 + 早睡" }, "0-19": { "cat": "family", "label": "家庭 + 早睡" }, "0-20": { "cat": "family", "label": "家庭 + 早睡" },
+    "1-18": { "cat": "family", "label": "家庭 + 早睡" }, "1-19": { "cat": "family", "label": "家庭 + 早睡" }, "1-20": { "cat": "family", "label": "家庭 + 早睡" },
+    "2-18": { "cat": "family", "label": "家庭 + 早睡" }, "2-19": { "cat": "family", "label": "家庭 + 早睡" }, "2-20": { "cat": "family", "label": "家庭 + 早睡" },
+    "3-18": { "cat": "family", "label": "家庭 + 早睡" }, "3-19": { "cat": "family", "label": "家庭 + 早睡" }, "3-20": { "cat": "family", "label": "家庭 + 早睡" },
+    "4-18": { "cat": "family", "label": "家庭 + 早睡" }, "4-19": { "cat": "family", "label": "家庭 + 早睡" }, "4-20": { "cat": "family", "label": "家庭 + 早睡" },
+    "5-18": { "cat": "family", "label": "家庭 + 早睡" }, "5-19": { "cat": "family", "label": "家庭 + 早睡" }, "5-20": { "cat": "family", "label": "家庭 + 早睡" },
+    "6-18": { "cat": "family", "label": "突破块" }, "6-19": { "cat": "family", "label": "突破块" }, "6-20": { "cat": "family", "label": "突破块" }
+  },
+  "wam": {},
+  "wamPartners": [],
+  "currentScorecardWeek": 1,
+  "_v": 2
+}

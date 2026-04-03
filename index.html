@@ -565,6 +565,7 @@ input, textarea, select { font-family: inherit; }
       <input type="date" id="startDateInput">
     </div>
     <div class="modal-actions">
+      <button class="btn btn-sm" onclick="syncFromSource()" style="border-color:var(--accent-1);color:var(--accent-1)">从 data.json 同步</button>
       <button class="btn btn-danger btn-sm" onclick="if(confirm('确定要重置所有数据？此操作不可撤销。')){resetData();closeModals();}">重置数据</button>
       <button class="btn btn-sm" onclick="closeModals()">取消</button>
       <button class="btn btn-primary btn-sm" onclick="saveSettings()">保存</button>
@@ -630,118 +631,23 @@ const EMOTION_PHASES = [
 const GOAL_COLORS = ['#6366f1', '#10b981', '#f59e0b'];
 
 // ===== State =====
-let state = loadState();
+let state = null; // initialized async in init()
 
-function defaultState() {
-  // Canwen 的个人数据预填
-  const t1 = 't_yt1', t2 = 't_yt2', t3 = 't_run1', t4 = 't_run2', t5 = 't_push1', t6 = 't_pull1', t7 = 't_sleep1';
+function emptyState() {
   return {
-    startDate: '2026-03-30',
-    vision: {
-      purpose: '让更多人照见自己，关爱自己。不教人怎么活，通过自己的绽放让人照见自己。',
-      vision15: '带着老婆和 Edan，从美墨边境走完太平洋屋脊步道（PCT）。\n\n这意味着：绝对的时间自由、被动收入覆盖全家生活、极佳的身体素质、深度的家庭连接。',
-      vision3: '2029 年：\n- 副业收入每月 $5,000，覆盖家庭基本开支\n- 每天睡 6-8 小时，每周运动成为固定习惯\n- Edan 4.5 岁，与老婆找到互相尊重的节奏\n- 稳定的「AI + 自我成长」内容风格',
-      vision12w: '目标 1：YouTube 发布 60 支视频\n目标 2：跑步 Zone 2 配速达到 9\n目标 3：引体向上 15 个 + 俯卧撑 50 个'
-    },
+    startDate: getNextMonday(),
+    vision: { purpose: '', vision15: '', vision3: '', vision12w: '' },
     goals: [
-      { title: 'YouTube 60 支视频', target: 60, current: 8, unit: '支',
-        tactics: [
-          { id: t1, text: '周一至周五通勤时按下录音键，无论有无灵感，录制真实想法' },
-          { id: t2, text: '回家后 AI 后期一键发布（零后期）' }
-        ]
-      },
-      { title: 'Zone 2 配速 9', target: 9, current: 0, unit: 'min/km',
-        tactics: [
-          { id: t3, text: '周二下班后 5-6PM 跑步 1 小时（Zone 2 心率）' },
-          { id: t4, text: '周六、周日各跑步 1 小时（Zone 2 心率）' }
-        ]
-      },
-      { title: '引体向上 15 + 俯卧撑 50', target: 15, current: 0, unit: '个(引体)',
-        tactics: [
-          { id: t5, text: '每天早上起床后做俯卧撑，从 20 个开始每天 +1' },
-          { id: t6, text: '每周三次带老婆孩子去健身房，完成引体向上训练' },
-          { id: t7, text: '每晚保证 6-8 小时睡眠，配合 5AM 起床倒推就寝时间' }
-        ]
-      }
+      { title: '目标一', target: 100, current: 0, unit: '%', tactics: [] },
+      { title: '目标二', target: 100, current: 0, unit: '%', tactics: [] },
+      { title: '目标三', target: 100, current: 0, unit: '%', tactics: [] }
     ],
-    scorecard: {
-      'w1': {
-        checks: { [t1]: true, [t2]: true, [t3]: false, [t4]: false, [t5]: false, [t6]: false, [t7]: false },
-        notes: 'Week 1 超额完成 YouTube（8支）。健康目标从 Week 2 开始正式追踪。'
-      }
-    },
-    idealWeek: {
-      // 周一到周五 5:00-6:00 战略块
-      '0-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
-      '1-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
-      '2-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
-      '3-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
-      '4-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
-      '0-6': { cat: 'strategic', label: '通勤录音' },
-      '1-6': { cat: 'strategic', label: '通勤录音' },
-      '2-6': { cat: 'strategic', label: '通勤录音' },
-      '3-6': { cat: 'strategic', label: '通勤录音' },
-      '4-6': { cat: 'strategic', label: '通勤录音' },
-      // 周一到周五 7:00-15:00 工作
-      '0-7': { cat: 'work', label: '上班' }, '0-8': { cat: 'work', label: '上班' }, '0-9': { cat: 'work', label: '上班' },
-      '0-10': { cat: 'work', label: '上班' }, '0-11': { cat: 'work', label: '上班' },
-      '0-13': { cat: 'work', label: '上班' }, '0-14': { cat: 'work', label: '上班' }, '0-15': { cat: 'work', label: '上班' },
-      '1-7': { cat: 'work', label: '上班' }, '1-8': { cat: 'work', label: '上班' }, '1-9': { cat: 'work', label: '上班' },
-      '1-10': { cat: 'work', label: '上班' }, '1-11': { cat: 'work', label: '上班' },
-      '1-13': { cat: 'work', label: '上班' }, '1-14': { cat: 'work', label: '上班' }, '1-15': { cat: 'work', label: '上班' },
-      '2-7': { cat: 'work', label: '上班' }, '2-8': { cat: 'work', label: '上班' }, '2-9': { cat: 'work', label: '上班' },
-      '2-10': { cat: 'work', label: '上班' }, '2-11': { cat: 'work', label: '上班' },
-      '2-13': { cat: 'work', label: '上班' }, '2-14': { cat: 'work', label: '上班' }, '2-15': { cat: 'work', label: '上班' },
-      '3-7': { cat: 'work', label: '上班' }, '3-8': { cat: 'work', label: '上班' }, '3-9': { cat: 'work', label: '上班' },
-      '3-10': { cat: 'work', label: '上班' }, '3-11': { cat: 'work', label: '上班' },
-      '3-13': { cat: 'work', label: '上班' }, '3-14': { cat: 'work', label: '上班' }, '3-15': { cat: 'work', label: '上班' },
-      '4-7': { cat: 'work', label: '上班' }, '4-8': { cat: 'work', label: '上班' }, '4-9': { cat: 'work', label: '上班' },
-      '4-10': { cat: 'work', label: '上班' }, '4-11': { cat: 'work', label: '上班' },
-      '4-13': { cat: 'work', label: '上班' }, '4-14': { cat: 'work', label: '上班' }, '4-15': { cat: 'work', label: '上班' },
-      // 午休缓冲块 12:00
-      '0-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
-      '1-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
-      '2-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
-      '3-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
-      '4-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
-      // 下班后发布
-      '0-16': { cat: 'strategic', label: 'AI 后期一键发布' },
-      '1-16': { cat: 'strategic', label: 'AI 后期一键发布' },
-      '2-16': { cat: 'strategic', label: 'AI 后期一键发布' },
-      '3-16': { cat: 'strategic', label: 'AI 后期一键发布' },
-      '4-16': { cat: 'strategic', label: 'AI 后期一键发布' },
-      // 周一三五 17:00 健身房（全家）
-      '0-17': { cat: 'breakout', label: '健身房（全家）' },
-      '2-17': { cat: 'breakout', label: '健身房（全家）' },
-      '4-17': { cat: 'breakout', label: '健身房（全家）' },
-      // 周二 17:00 跑步
-      '1-17': { cat: 'breakout', label: '跑步 1h Zone 2' },
-      // 周六日跑步
-      '5-9': { cat: 'breakout', label: '跑步 1h Zone 2' },
-      '6-9': { cat: 'breakout', label: '跑步 1h Zone 2' },
-      // 周六 5:00 俯卧撑
-      '5-5': { cat: 'strategic', label: '俯卧撑' },
-      // 周日突破块
-      '6-5': { cat: 'family', label: '突破块 — 全天陪家人' },
-      '6-6': { cat: 'family', label: '突破块' }, '6-7': { cat: 'family', label: '突破块' },
-      '6-8': { cat: 'family', label: '突破块' },
-      '6-10': { cat: 'family', label: '突破块' }, '6-11': { cat: 'family', label: '突破块' },
-      '6-12': { cat: 'family', label: '突破块' }, '6-13': { cat: 'family', label: '突破块' },
-      '6-14': { cat: 'family', label: '突破块' }, '6-15': { cat: 'family', label: '突破块' },
-      '6-16': { cat: 'family', label: '突破块' }, '6-17': { cat: 'family', label: '突破块' },
-      // 每晚家庭时间
-      '0-18': { cat: 'family', label: '家庭 + 早睡' }, '0-19': { cat: 'family', label: '家庭 + 早睡' }, '0-20': { cat: 'family', label: '家庭 + 早睡' },
-      '1-18': { cat: 'family', label: '家庭 + 早睡' }, '1-19': { cat: 'family', label: '家庭 + 早睡' }, '1-20': { cat: 'family', label: '家庭 + 早睡' },
-      '2-18': { cat: 'family', label: '家庭 + 早睡' }, '2-19': { cat: 'family', label: '家庭 + 早睡' }, '2-20': { cat: 'family', label: '家庭 + 早睡' },
-      '3-18': { cat: 'family', label: '家庭 + 早睡' }, '3-19': { cat: 'family', label: '家庭 + 早睡' }, '3-20': { cat: 'family', label: '家庭 + 早睡' },
-      '4-18': { cat: 'family', label: '家庭 + 早睡' }, '4-19': { cat: 'family', label: '家庭 + 早睡' }, '4-20': { cat: 'family', label: '家庭 + 早睡' },
-      '5-18': { cat: 'family', label: '家庭 + 早睡' }, '5-19': { cat: 'family', label: '家庭 + 早睡' }, '5-20': { cat: 'family', label: '家庭 + 早睡' },
-      '6-18': { cat: 'family', label: '突破块' }, '6-19': { cat: 'family', label: '突破块' }, '6-20': { cat: 'family', label: '突破块' },
-    },
+    scorecard: {},
+    idealWeek: {},
     wam: {},
     wamPartners: [],
     currentScorecardWeek: 1,
-    _v: 2
+    _v: 3
   };
 }
 
@@ -753,14 +659,20 @@ function getNextMonday() {
   return d.toISOString().split('T')[0];
 }
 
-function loadState() {
+// 从同目录的 data.json 加载数据（GitHub Pages 会自动 serve）
+async function fetchRemoteData() {
+  try {
+    const resp = await fetch('./data.json?t=' + Date.now()); // cache bust
+    if (resp.ok) return await resp.json();
+  } catch(e) {}
+  return null;
+}
+
+function loadLocalState() {
   try {
     const raw = localStorage.getItem('12wy-state');
     if (raw) {
       const s = JSON.parse(raw);
-      // 如果是旧版本（没有个人数据），用新的默认值
-      if (!s._v || s._v < 2) return defaultState();
-      // 兼容旧数据
       if (!s.currentScorecardWeek) s.currentScorecardWeek = 1;
       if (!s.scorecard) s.scorecard = {};
       if (!s.idealWeek) s.idealWeek = {};
@@ -769,7 +681,16 @@ function loadState() {
       return s;
     }
   } catch(e) {}
-  return defaultState();
+  return null;
+}
+
+// 初始化逻辑：localStorage 优先，没有则从 data.json 加载，都没有用空白
+async function initState() {
+  const local = loadLocalState();
+  if (local && local._v >= 3) return local; // localStorage 有最新数据，直接用
+  const remote = await fetchRemoteData(); // 尝试从 data.json 加载
+  if (remote) { remote._v = 3; return remote; }
+  return emptyState(); // 兜底：空白
 }
 
 function saveState() {
@@ -1348,9 +1269,25 @@ function closeModals() {
 }
 
 function resetData() {
-  state = defaultState();
+  state = emptyState();
   saveState();
   renderAll();
+}
+
+async function syncFromSource() {
+  const remote = await fetchRemoteData();
+  if (remote) {
+    if (confirm('从 data.json 同步将覆盖当前数据，确定吗？')) {
+      remote._v = 3;
+      state = remote;
+      saveState();
+      renderAll();
+      closeModals();
+      alert('同步完成！');
+    }
+  } else {
+    alert('未找到 data.json，请确认文件存在于同目录下。');
+  }
 }
 
 function exportData() {
@@ -1427,7 +1364,11 @@ function renderAll() {
 }
 
 // ===== Init =====
-renderAll();
+(async () => {
+  state = await initState();
+  saveState();
+  renderAll();
+})();
 </script>
 </body>
 </html>
