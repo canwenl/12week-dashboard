@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12 Week Year Dashboard</title>
+<style>
+/* ===== Reset & Variables ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-body: #08081a;
+  --bg-card: rgba(255,255,255,0.04);
+  --bg-card-hover: rgba(255,255,255,0.07);
+  --bg-input: rgba(255,255,255,0.06);
+  --text-1: #eaeaf0;
+  --text-2: #8888aa;
+  --text-3: #555570;
+  --accent-1: #6366f1;
+  --accent-2: #8b5cf6;
+  --accent-3: #ec4899;
+  --goal-a: #6366f1;
+  --goal-b: #10b981;
+  --goal-c: #f59e0b;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --border: rgba(255,255,255,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --transition: .25s cubic-bezier(.4,0,.2,1);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg-body);
+  color: var(--text-1);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: var(--accent-1); text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--text-3); border-radius: 3px; }
+
+/* ===== Layout ===== */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+
+/* ===== Header ===== */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,8,26,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+}
+.header-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap;
+}
+.header h1 {
+  font-size: 1.2rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-meta {
+  display: flex; align-items: center; gap: 16px; font-size: 0.85rem; color: var(--text-2);
+}
+.header-meta .week-badge {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff; padding: 4px 14px; border-radius: 20px; font-weight: 600; font-size: 0.8rem;
+}
+.header-actions { display: flex; gap: 8px; }
+.btn {
+  padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-1); font-size: 0.82rem;
+  transition: var(--transition);
+}
+.btn:hover { background: var(--bg-card-hover); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  border: none; color: #fff; font-weight: 600;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-sm { padding: 4px 12px; font-size: 0.78rem; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: rgba(239,68,68,0.15); }
+
+/* ===== Nav Tabs ===== */
+.nav-tabs {
+  display: flex; gap: 4px; overflow-x: auto; padding: 12px 20px 0;
+  max-width: 1240px; margin: 0 auto;
+}
+.nav-tab {
+  padding: 8px 16px; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent; border: none; color: var(--text-2);
+  font-size: 0.82rem; white-space: nowrap; transition: var(--transition);
+  border-bottom: 2px solid transparent;
+}
+.nav-tab:hover { color: var(--text-1); background: var(--bg-card); }
+.nav-tab.active {
+  color: var(--accent-1); border-bottom-color: var(--accent-1);
+  background: var(--bg-card);
+}
+
+/* ===== Section ===== */
+.section {
+  scroll-margin-top: 80px;
+  margin-top: 24px;
+  animation: fadeIn .4s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.section-title {
+  font-size: 1.1rem; font-weight: 700; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title .icon { font-size: 1.3rem; }
+
+/* ===== Card ===== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--transition);
+}
+.card:hover { border-color: rgba(255,255,255,0.12); }
+
+/* ===== Vision Section ===== */
+.vision-cascade {
+  display: grid; grid-template-columns: 1fr; gap: 16px;
+}
+.vision-level {
+  position: relative; padding-left: 24px;
+  border-left: 3px solid var(--accent-1);
+}
+.vision-level:nth-child(2) { border-left-color: var(--accent-2); }
+.vision-level:nth-child(3) { border-left-color: var(--accent-3); }
+.vision-level:nth-child(4) { border-left-color: var(--success); }
+.vision-label {
+  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-2); margin-bottom: 6px; font-weight: 600;
+}
+.vision-textarea {
+  width: 100%; min-height: 60px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px; color: var(--text-1);
+  font-size: 0.9rem; resize: vertical; line-height: 1.6;
+}
+.vision-textarea:focus { outline: none; border-color: var(--accent-1); }
+.vision-textarea::placeholder { color: var(--text-3); }
+
+/* ===== Goals Section ===== */
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.goal-card { text-align: center; }
+.goal-card .card { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ring-wrap { position: relative; width: 160px; height: 160px; }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 10; }
+.ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.4,0,.2,1); }
+.ring-label {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ring-pct { font-size: 1.8rem; font-weight: 800; line-height: 1; }
+.ring-sub { font-size: 0.72rem; color: var(--text-2); margin-top: 2px; }
+.goal-title-input {
+  background: transparent; border: none; border-bottom: 1px dashed var(--border);
+  color: var(--text-1); font-size: 1rem; font-weight: 600; text-align: center;
+  padding: 4px 8px; width: 100%;
+}
+.goal-title-input:focus { outline: none; border-bottom-color: var(--accent-1); }
+.goal-values { display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.goal-input {
+  width: 70px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 8px; color: var(--text-1); text-align: center;
+  font-size: 0.9rem;
+}
+.goal-input:focus { outline: none; border-color: var(--accent-1); }
+.goal-unit-input {
+  width: 50px; background: transparent; border: none;
+  border-bottom: 1px dashed var(--border); color: var(--text-2);
+  text-align: center; font-size: 0.82rem; padding: 4px;
+}
+.goal-unit-input:focus { outline: none; border-bottom-color: var(--accent-1); }
+
+/* ===== Scorecard Section ===== */
+.scorecard-weeks {
+  display: flex; gap: 4px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px;
+}
+.week-tab {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 8px;
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text-2);
+  font-size: 0.78rem; transition: var(--transition); position: relative;
+}
+.week-tab:hover { background: var(--bg-card-hover); color: var(--text-1); }
+.week-tab.active { background: var(--accent-1); color: #fff; border-color: var(--accent-1); }
+.week-tab .dot {
+  position: absolute; top: -3px; right: -3px; width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.scorecard-content { display: grid; grid-template-columns: 1fr 200px; gap: 20px; }
+@media (max-width: 700px) { .scorecard-content { grid-template-columns: 1fr; } }
+.tactics-list { display: flex; flex-direction: column; gap: 6px; }
+.tactic-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: var(--bg-input); border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.tactic-row:hover { background: var(--bg-card-hover); }
+.tactic-cb {
+  appearance: none; width: 20px; height: 20px; border-radius: 6px;
+  border: 2px solid var(--text-3); background: transparent; flex-shrink: 0;
+  cursor: pointer; transition: var(--transition); position: relative;
+}
+.tactic-cb:checked {
+  background: var(--success); border-color: var(--success);
+}
+.tactic-cb:checked::after {
+  content: '✓'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); color: #fff; font-size: 12px; font-weight: 700;
+}
+.tactic-text { flex: 1; font-size: 0.88rem; }
+.tactic-text.done { text-decoration: line-through; color: var(--text-3); }
+.tactic-goal-tag {
+  font-size: 0.68rem; padding: 2px 8px; border-radius: 4px;
+  color: #fff; opacity: 0.8;
+}
+.scorecard-summary { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.score-ring-wrap { width: 120px; height: 120px; position: relative; }
+.score-pct { font-size: 2rem; font-weight: 800; }
+.score-label { font-size: 0.75rem; color: var(--text-2); }
+.score-status {
+  padding: 4px 16px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+}
+.add-tactic-row {
+  display: flex; gap: 8px; margin-top: 8px;
+}
+.add-tactic-input {
+  flex: 1; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; color: var(--text-1); font-size: 0.85rem;
+}
+.add-tactic-input:focus { outline: none; border-color: var(--accent-1); }
+.add-tactic-goal-select {
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px; color: var(--text-1); font-size: 0.82rem;
+}
+.add-tactic-goal-select:focus { outline: none; border-color: var(--accent-1); }
+.scorecard-notes {
+  width: 100%; margin-top: 12px; min-height: 50px;
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px; color: var(--text-1);
+  font-size: 0.85rem; resize: vertical;
+}
+.scorecard-notes:focus { outline: none; border-color: var(--accent-1); }
+
+/* ===== Mini Scores Bar ===== */
+.mini-scores { display: flex; gap: 6px; margin-top: 16px; justify-content: center; flex-wrap: wrap; }
+.mini-score {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.68rem; font-weight: 700; color: #fff;
+  background: var(--bg-input); border: 1px solid var(--border);
+}
+
+/* ===== Ideal Week Section ===== */
+.ideal-week-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 0.75rem;
+}
+.iw-header {
+  background: rgba(255,255,255,0.06); padding: 10px 4px;
+  text-align: center; font-weight: 600; color: var(--text-2);
+}
+.iw-time {
+  background: rgba(255,255,255,0.03); padding: 6px 4px;
+  text-align: center; color: var(--text-3); font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.iw-cell {
+  background: var(--bg-body); padding: 4px;
+  min-height: 36px; cursor: pointer; transition: var(--transition);
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.iw-cell:hover { background: rgba(255,255,255,0.04); }
+.iw-block {
+  width: 100%; padding: 3px 6px; border-radius: 4px;
+  font-size: 0.68rem; line-height: 1.3; text-align: center;
+  color: #fff; font-weight: 500; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.category-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cat-item {
+  display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-2);
+  cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: var(--transition);
+}
+.cat-item:hover { background: var(--bg-card); }
+.cat-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ===== Emotional Cycle ===== */
+.emotion-timeline {
+  display: flex; gap: 0; margin-bottom: 20px; border-radius: var(--radius); overflow: hidden;
+}
+.emotion-phase {
+  flex: 1; padding: 16px 12px; text-align: center; position: relative;
+  transition: var(--transition); opacity: 0.5;
+}
+.emotion-phase.active { opacity: 1; transform: scale(1.02); }
+.emotion-phase .phase-icon { font-size: 1.5rem; margin-bottom: 6px; }
+.emotion-phase .phase-name { font-size: 0.78rem; font-weight: 600; }
+.emotion-phase .phase-weeks { font-size: 0.68rem; color: rgba(255,255,255,0.6); }
+.emotion-detail {
+  padding: 20px; border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.emotion-detail h3 { margin-bottom: 8px; font-size: 1rem; }
+.emotion-detail p { color: var(--text-2); font-size: 0.88rem; margin-bottom: 12px; }
+.emotion-tips { list-style: none; }
+.emotion-tips li {
+  padding: 6px 0; font-size: 0.85rem; color: var(--text-2);
+  padding-left: 20px; position: relative;
+}
+.emotion-tips li::before {
+  content: '→'; position: absolute; left: 0; color: var(--accent-1);
+}
+
+/* ===== Progress Overview ===== */
+.progress-bar-wrap {
+  display: flex; gap: 4px; margin-bottom: 16px;
+}
+.progress-week {
+  flex: 1; height: 40px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.7);
+  background: var(--bg-input); border: 1px solid var(--border);
+  transition: var(--transition); cursor: default; position: relative;
+}
+.progress-week.current {
+  border-color: var(--accent-1);
+  box-shadow: 0 0 12px rgba(99,102,241,0.3);
+}
+.progress-week.past { color: #fff; }
+.progress-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;
+}
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px; text-align: center;
+}
+.stat-value { font-size: 1.8rem; font-weight: 800; }
+.stat-label { font-size: 0.78rem; color: var(--text-2); margin-top: 4px; }
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: var(--transition);
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal {
+  background: #15152a; border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 28px; max-width: 420px; width: 90%; max-height: 80vh; overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+.modal h3 { margin-bottom: 16px; }
+.modal-field { margin-bottom: 14px; }
+.modal-field label { display: block; font-size: 0.8rem; color: var(--text-2); margin-bottom: 4px; }
+.modal-field input, .modal-field select {
+  width: 100%; padding: 8px 12px; background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text-1);
+  font-size: 0.9rem;
+}
+.modal-field input:focus, .modal-field select:focus { outline: none; border-color: var(--accent-1); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ===== Delete Button ===== */
+.tactic-delete {
+  background: none; border: none; color: var(--text-3); font-size: 1rem;
+  padding: 2px 6px; border-radius: 4px; transition: var(--transition);
+  opacity: 0;
+}
+.tactic-row:hover .tactic-delete { opacity: 1; }
+.tactic-delete:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
+
+/* ===== Responsive ===== */
+@media (max-width: 600px) {
+  .goals-grid { grid-template-columns: 1fr; }
+  .header-inner { flex-direction: column; align-items: flex-start; }
+  .ideal-week-grid { font-size: 0.65rem; }
+  .iw-header { padding: 6px 2px; }
+  .progress-bar-wrap { flex-wrap: wrap; }
+  .progress-week { min-width: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="header">
+  <div class="header-inner">
+    <h1>12 WEEK YEAR</h1>
+    <div class="header-meta">
+      <span class="week-badge" id="weekBadge">第 1 周</span>
+      <span id="daysLeft">剩余 84 天</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" onclick="showSettings()">设置</button>
+      <button class="btn btn-sm" onclick="exportData()">导出</button>
+      <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">导入</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+</header>
+
+<!-- ===== Nav ===== -->
+<nav class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" data-section="vision">愿景</button>
+  <button class="nav-tab" data-section="goals">目标仪表盘</button>
+  <button class="nav-tab" data-section="scorecard">每周记分卡</button>
+  <button class="nav-tab" data-section="wam">WAM 问责</button>
+  <button class="nav-tab" data-section="idealweek">理想的一周</button>
+  <button class="nav-tab" data-section="emotion">情绪周期</button>
+  <button class="nav-tab" data-section="progress">进度总览</button>
+</nav>
+
+<div class="container">
+
+  <!-- ===== 1. Vision ===== -->
+  <section class="section" id="sec-vision">
+    <div class="section-title"><span class="icon">🔭</span> 愿景 — PCT 层级</div>
+    <div class="card">
+      <div class="vision-cascade">
+        <div class="vision-level">
+          <div class="vision-label">Purpose — 人生使命</div>
+          <textarea class="vision-textarea" data-key="purpose" placeholder="你为什么而活？你想在世界上留下什么印记？"></textarea>
+        </div>
+        <div class="vision-level">
+          <div class="vision-label">15 年愿景</div>
+          <textarea class="vision-textarea" data-key="vision15" placeholder="15 年后，你的生活理想状态是什么？"></textarea>
+        </div>
+        <div class="vision-level">
+          <div class="vision-label">3 年愿景</div>
+          <textarea class="vision-textarea" data-key="vision3" placeholder="3 年后，你在哪里？在做什么？"></textarea>
+        </div>
+        <div class="vision-level">
+          <div class="vision-label">12 周目标</div>
+          <textarea class="vision-textarea" data-key="vision12w" placeholder="这 12 周，你要达成什么？"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. Goals ===== -->
+  <section class="section" id="sec-goals">
+    <div class="section-title"><span class="icon">🎯</span> 三目标进度仪表盘</div>
+    <div class="goals-grid" id="goalsGrid"></div>
+  </section>
+
+  <!-- ===== 3. Scorecard ===== -->
+  <section class="section" id="sec-scorecard">
+    <div class="section-title"><span class="icon">📋</span> 每周记分卡</div>
+    <div class="card">
+      <div class="scorecard-weeks" id="scorecardWeeks"></div>
+      <div class="scorecard-content">
+        <div>
+          <div class="tactics-list" id="tacticsList"></div>
+          <div class="add-tactic-row">
+            <input class="add-tactic-input" id="newTacticInput" placeholder="添加新策略…" onkeydown="if(event.key==='Enter')addTactic()">
+            <select class="add-tactic-goal-select" id="newTacticGoal"></select>
+            <button class="btn btn-primary btn-sm" onclick="addTactic()">+</button>
+          </div>
+          <textarea class="scorecard-notes" id="weekNotes" placeholder="本周笔记…"></textarea>
+        </div>
+        <div class="scorecard-summary" id="scorecardSummary"></div>
+      </div>
+      <div class="mini-scores" id="miniScores"></div>
+    </div>
+  </section>
+
+  <!-- ===== WAM Section ===== -->
+  <section class="section" id="sec-wam">
+    <div class="section-title"><span class="icon">🤝</span> WAM 每周问责会议</div>
+    <div class="card">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+        <span style="font-size:0.85rem;color:var(--text-2)">问责伙伴：</span>
+        <div id="wamPartners" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div style="display:flex;gap:6px">
+          <input id="newPartnerInput" class="add-tactic-input" style="width:120px" placeholder="添加伙伴…" onkeydown="if(event.key==='Enter')addWamPartner()">
+          <button class="btn btn-primary btn-sm" onclick="addWamPartner()">+</button>
+        </div>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-3);margin-bottom:16px;padding:10px;background:var(--bg-input);border-radius:var(--radius-sm)">
+        📊 数据：单打独斗成功率 ~10%，有同伴支持成功率 ~80%。WAM 是执行系统的三大支柱之一。
+      </div>
+      <div class="scorecard-weeks" id="wamWeeks"></div>
+      <div style="margin-top:16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <input type="checkbox" class="tactic-cb" id="wamDoneCheck">
+          <span style="font-size:0.9rem;font-weight:600">本周已完成 WAM</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-2);display:block;margin-bottom:4px">1. 本周执行分数是多少？为什么？</label>
+            <textarea class="scorecard-notes wam-q" data-q="q1" placeholder="报告你的分数和原因…" style="min-height:40px"></textarea>
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-2);display:block;margin-bottom:4px">2. 有什么卡住了？</label>
+            <textarea class="scorecard-notes wam-q" data-q="q2" placeholder="遇到的障碍…" style="min-height:40px"></textarea>
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--text-2);display:block;margin-bottom:4px">3. 下周最重要的一件事是什么？</label>
+            <textarea class="scorecard-notes wam-q" data-q="q3" placeholder="聚焦一件事…" style="min-height:40px"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. Ideal Week ===== -->
+  <section class="section" id="sec-idealweek">
+    <div class="section-title"><span class="icon">📅</span> 理想的一周</div>
+    <div class="card">
+      <div class="category-legend" id="catLegend"></div>
+      <div class="ideal-week-grid" id="idealWeekGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== 5. Emotional Cycle ===== -->
+  <section class="section" id="sec-emotion">
+    <div class="section-title"><span class="icon">🧠</span> 情绪周期提示</div>
+    <div class="card">
+      <div class="emotion-timeline" id="emotionTimeline"></div>
+      <div class="emotion-detail" id="emotionDetail"></div>
+    </div>
+  </section>
+
+  <!-- ===== 6. Progress ===== -->
+  <section class="section" id="sec-progress">
+    <div class="section-title"><span class="icon">📊</span> 12 周进度总览</div>
+    <div class="card">
+      <div class="progress-bar-wrap" id="progressBar"></div>
+      <div class="progress-stats" id="progressStats"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== Settings Modal ===== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h3>设置</h3>
+    <div class="modal-field">
+      <label>12 周起始日期（周一）</label>
+      <input type="date" id="startDateInput">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" onclick="if(confirm('确定要重置所有数据？此操作不可撤销。')){resetData();closeModals();}">重置数据</button>
+      <button class="btn btn-sm" onclick="closeModals()">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Ideal Week Edit Modal ===== -->
+<div class="modal-overlay" id="iwModal">
+  <div class="modal">
+    <h3 id="iwModalTitle">编辑时间块</h3>
+    <div class="modal-field">
+      <label>类别</label>
+      <select id="iwCatSelect"></select>
+    </div>
+    <div class="modal-field">
+      <label>内容</label>
+      <input type="text" id="iwLabelInput" placeholder="例如：写作、健身…">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" id="iwDeleteBtn" onclick="deleteIWBlock()">删除</button>
+      <button class="btn btn-sm" onclick="closeModals()">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="saveIWBlock()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Constants =====
+const CATEGORIES = [
+  { id: 'strategic', name: '战略块 Strategic', color: '#6366f1', desc: '不受打扰的高价值创造时间' },
+  { id: 'buffer', name: '缓冲块 Buffer', color: '#f59e0b', desc: '集中处理琐事（消息、邮件）' },
+  { id: 'breakout', name: '突破块 Breakout', color: '#10b981', desc: '完全远离工作，恢复精力' },
+  { id: 'work', name: '工作', color: '#555570', desc: '全职工作时间' },
+  { id: 'family', name: '家庭/睡眠', color: '#8b5cf6', desc: '陪伴家人、休息恢复' },
+];
+
+const DAYS = ['一', '二', '三', '四', '五', '六', '日'];
+const HOURS = [];
+for (let h = 5; h <= 23; h++) HOURS.push(h);
+
+const EMOTION_PHASES = [
+  {
+    name: '盲目乐观 Uninformed Optimism', icon: '🔥', weeks: [1,2,3,4],
+    color: '#10b981', bg: 'rgba(16,185,129,0.15)',
+    desc: '一切充满可能！新鲜感满满，觉得什么都能做到。利用这股劲头建立每日执行的习惯。',
+    tips: ['享受势头，但别过度承诺', '把激情转化为具体的每日行动', '提前为低潮期做心理准备——它一定会来']
+  },
+  {
+    name: '知情悲观 Informed Pessimism', icon: '😰', weeks: [5,6,7,8],
+    color: '#f59e0b', bg: 'rgba(245,158,11,0.15)',
+    desc: '最危险的阶段。新鲜感消退，成本清晰，成果还没来。你会想放弃。「绝望之谷」就在这个阶段的最低点。',
+    tips: ['减速可以，停下不行——录 3 支 > 什么都不录', '闭上眼想 PCT 的起点', '不要做任何关于放弃的决定——撑过这周再说', '重新看记分卡——你比自己以为的走得更远', '允许调整策略，但不调整目标']
+  },
+  {
+    name: '知情乐观 Informed Optimism', icon: '🚀', weeks: [9,10,11,12],
+    color: '#6366f1', bg: 'rgba(99,102,241,0.15)',
+    desc: '你撑过来了！坚持住的人开始看到回报。动力回归，终点就在前方。',
+    tips: ['不要自满，跑完最后一圈', '开始规划下一个 12 周', '记录这次的经验教训', '庆祝你的坚持——完成度 > 完美度']
+  }
+];
+
+const GOAL_COLORS = ['#6366f1', '#10b981', '#f59e0b'];
+
+// ===== State =====
+let state = loadState();
+
+function defaultState() {
+  // Canwen 的个人数据预填
+  const t1 = 't_yt1', t2 = 't_yt2', t3 = 't_run1', t4 = 't_run2', t5 = 't_push1', t6 = 't_pull1', t7 = 't_sleep1';
+  return {
+    startDate: '2026-03-30',
+    vision: {
+      purpose: '让更多人照见自己，关爱自己。不教人怎么活，通过自己的绽放让人照见自己。',
+      vision15: '带着老婆和 Edan，从美墨边境走完太平洋屋脊步道（PCT）。\n\n这意味着：绝对的时间自由、被动收入覆盖全家生活、极佳的身体素质、深度的家庭连接。',
+      vision3: '2029 年：\n- 副业收入每月 $5,000，覆盖家庭基本开支\n- 每天睡 6-8 小时，每周运动成为固定习惯\n- Edan 4.5 岁，与老婆找到互相尊重的节奏\n- 稳定的「AI + 自我成长」内容风格',
+      vision12w: '目标 1：YouTube 发布 60 支视频\n目标 2：跑步 Zone 2 配速达到 9\n目标 3：引体向上 15 个 + 俯卧撑 50 个'
+    },
+    goals: [
+      { title: 'YouTube 60 支视频', target: 60, current: 8, unit: '支',
+        tactics: [
+          { id: t1, text: '周一至周五通勤时按下录音键，无论有无灵感，录制真实想法' },
+          { id: t2, text: '回家后 AI 后期一键发布（零后期）' }
+        ]
+      },
+      { title: 'Zone 2 配速 9', target: 9, current: 0, unit: 'min/km',
+        tactics: [
+          { id: t3, text: '周二下班后 5-6PM 跑步 1 小时（Zone 2 心率）' },
+          { id: t4, text: '周六、周日各跑步 1 小时（Zone 2 心率）' }
+        ]
+      },
+      { title: '引体向上 15 + 俯卧撑 50', target: 15, current: 0, unit: '个(引体)',
+        tactics: [
+          { id: t5, text: '每天早上起床后做俯卧撑，从 20 个开始每天 +1' },
+          { id: t6, text: '每周三次带老婆孩子去健身房，完成引体向上训练' },
+          { id: t7, text: '每晚保证 6-8 小时睡眠，配合 5AM 起床倒推就寝时间' }
+        ]
+      }
+    ],
+    scorecard: {
+      'w1': {
+        checks: { [t1]: true, [t2]: true, [t3]: false, [t4]: false, [t5]: false, [t6]: false, [t7]: false },
+        notes: 'Week 1 超额完成 YouTube（8支）。健康目标从 Week 2 开始正式追踪。'
+      }
+    },
+    idealWeek: {
+      // 周一到周五 5:00-6:00 战略块
+      '0-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
+      '1-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
+      '2-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
+      '3-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
+      '4-5': { cat: 'strategic', label: '战略块 + 俯卧撑' },
+      '0-6': { cat: 'strategic', label: '通勤录音' },
+      '1-6': { cat: 'strategic', label: '通勤录音' },
+      '2-6': { cat: 'strategic', label: '通勤录音' },
+      '3-6': { cat: 'strategic', label: '通勤录音' },
+      '4-6': { cat: 'strategic', label: '通勤录音' },
+      // 周一到周五 7:00-15:00 工作
+      '0-7': { cat: 'work', label: '上班' }, '0-8': { cat: 'work', label: '上班' }, '0-9': { cat: 'work', label: '上班' },
+      '0-10': { cat: 'work', label: '上班' }, '0-11': { cat: 'work', label: '上班' },
+      '0-13': { cat: 'work', label: '上班' }, '0-14': { cat: 'work', label: '上班' }, '0-15': { cat: 'work', label: '上班' },
+      '1-7': { cat: 'work', label: '上班' }, '1-8': { cat: 'work', label: '上班' }, '1-9': { cat: 'work', label: '上班' },
+      '1-10': { cat: 'work', label: '上班' }, '1-11': { cat: 'work', label: '上班' },
+      '1-13': { cat: 'work', label: '上班' }, '1-14': { cat: 'work', label: '上班' }, '1-15': { cat: 'work', label: '上班' },
+      '2-7': { cat: 'work', label: '上班' }, '2-8': { cat: 'work', label: '上班' }, '2-9': { cat: 'work', label: '上班' },
+      '2-10': { cat: 'work', label: '上班' }, '2-11': { cat: 'work', label: '上班' },
+      '2-13': { cat: 'work', label: '上班' }, '2-14': { cat: 'work', label: '上班' }, '2-15': { cat: 'work', label: '上班' },
+      '3-7': { cat: 'work', label: '上班' }, '3-8': { cat: 'work', label: '上班' }, '3-9': { cat: 'work', label: '上班' },
+      '3-10': { cat: 'work', label: '上班' }, '3-11': { cat: 'work', label: '上班' },
+      '3-13': { cat: 'work', label: '上班' }, '3-14': { cat: 'work', label: '上班' }, '3-15': { cat: 'work', label: '上班' },
+      '4-7': { cat: 'work', label: '上班' }, '4-8': { cat: 'work', label: '上班' }, '4-9': { cat: 'work', label: '上班' },
+      '4-10': { cat: 'work', label: '上班' }, '4-11': { cat: 'work', label: '上班' },
+      '4-13': { cat: 'work', label: '上班' }, '4-14': { cat: 'work', label: '上班' }, '4-15': { cat: 'work', label: '上班' },
+      // 午休缓冲块 12:00
+      '0-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
+      '1-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
+      '2-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
+      '3-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
+      '4-12': { cat: 'buffer', label: '缓冲块（处理消息）' },
+      // 下班后发布
+      '0-16': { cat: 'strategic', label: 'AI 后期一键发布' },
+      '1-16': { cat: 'strategic', label: 'AI 后期一键发布' },
+      '2-16': { cat: 'strategic', label: 'AI 后期一键发布' },
+      '3-16': { cat: 'strategic', label: 'AI 后期一键发布' },
+      '4-16': { cat: 'strategic', label: 'AI 后期一键发布' },
+      // 周一三五 17:00 健身房（全家）
+      '0-17': { cat: 'breakout', label: '健身房（全家）' },
+      '2-17': { cat: 'breakout', label: '健身房（全家）' },
+      '4-17': { cat: 'breakout', label: '健身房（全家）' },
+      // 周二 17:00 跑步
+      '1-17': { cat: 'breakout', label: '跑步 1h Zone 2' },
+      // 周六日跑步
+      '5-9': { cat: 'breakout', label: '跑步 1h Zone 2' },
+      '6-9': { cat: 'breakout', label: '跑步 1h Zone 2' },
+      // 周六 5:00 俯卧撑
+      '5-5': { cat: 'strategic', label: '俯卧撑' },
+      // 周日突破块
+      '6-5': { cat: 'family', label: '突破块 — 全天陪家人' },
+      '6-6': { cat: 'family', label: '突破块' }, '6-7': { cat: 'family', label: '突破块' },
+      '6-8': { cat: 'family', label: '突破块' },
+      '6-10': { cat: 'family', label: '突破块' }, '6-11': { cat: 'family', label: '突破块' },
+      '6-12': { cat: 'family', label: '突破块' }, '6-13': { cat: 'family', label: '突破块' },
+      '6-14': { cat: 'family', label: '突破块' }, '6-15': { cat: 'family', label: '突破块' },
+      '6-16': { cat: 'family', label: '突破块' }, '6-17': { cat: 'family', label: '突破块' },
+      // 每晚家庭时间
+      '0-18': { cat: 'family', label: '家庭 + 早睡' }, '0-19': { cat: 'family', label: '家庭 + 早睡' }, '0-20': { cat: 'family', label: '家庭 + 早睡' },
+      '1-18': { cat: 'family', label: '家庭 + 早睡' }, '1-19': { cat: 'family', label: '家庭 + 早睡' }, '1-20': { cat: 'family', label: '家庭 + 早睡' },
+      '2-18': { cat: 'family', label: '家庭 + 早睡' }, '2-19': { cat: 'family', label: '家庭 + 早睡' }, '2-20': { cat: 'family', label: '家庭 + 早睡' },
+      '3-18': { cat: 'family', label: '家庭 + 早睡' }, '3-19': { cat: 'family', label: '家庭 + 早睡' }, '3-20': { cat: 'family', label: '家庭 + 早睡' },
+      '4-18': { cat: 'family', label: '家庭 + 早睡' }, '4-19': { cat: 'family', label: '家庭 + 早睡' }, '4-20': { cat: 'family', label: '家庭 + 早睡' },
+      '5-18': { cat: 'family', label: '家庭 + 早睡' }, '5-19': { cat: 'family', label: '家庭 + 早睡' }, '5-20': { cat: 'family', label: '家庭 + 早睡' },
+      '6-18': { cat: 'family', label: '突破块' }, '6-19': { cat: 'family', label: '突破块' }, '6-20': { cat: 'family', label: '突破块' },
+    },
+    wam: {},
+    wamPartners: [],
+    currentScorecardWeek: 1,
+    _v: 2
+  };
+}
+
+function getNextMonday() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = day === 0 ? 1 : (day === 1 ? 0 : 8 - day);
+  d.setDate(d.getDate() + diff);
+  return d.toISOString().split('T')[0];
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('12wy-state');
+    if (raw) {
+      const s = JSON.parse(raw);
+      // 如果是旧版本（没有个人数据），用新的默认值
+      if (!s._v || s._v < 2) return defaultState();
+      // 兼容旧数据
+      if (!s.currentScorecardWeek) s.currentScorecardWeek = 1;
+      if (!s.scorecard) s.scorecard = {};
+      if (!s.idealWeek) s.idealWeek = {};
+      if (!s.wam) s.wam = {};
+      if (!s.wamPartners) s.wamPartners = [];
+      return s;
+    }
+  } catch(e) {}
+  return defaultState();
+}
+
+function saveState() {
+  localStorage.setItem('12wy-state', JSON.stringify(state));
+}
+
+// ===== Utilities =====
+function getCurrentWeek() {
+  const start = new Date(state.startDate + 'T00:00:00');
+  const now = new Date();
+  const diff = Math.floor((now - start) / (1000*60*60*24));
+  if (diff < 0) return 0; // 还没开始
+  const week = Math.floor(diff / 7) + 1;
+  return Math.min(week, 13); // 13 = 已结束
+}
+
+function getDaysLeft() {
+  const start = new Date(state.startDate + 'T00:00:00');
+  const end = new Date(start);
+  end.setDate(end.getDate() + 84);
+  const now = new Date();
+  const diff = Math.ceil((end - now) / (1000*60*60*24));
+  return Math.max(0, diff);
+}
+
+function getWeekScore(weekNum) {
+  const key = 'w' + weekNum;
+  const weekData = state.scorecard[key];
+  if (!weekData || !weekData.checks) return null;
+  const allTactics = getAllTactics();
+  if (allTactics.length === 0) return null;
+  let done = 0, total = allTactics.length;
+  allTactics.forEach((t, i) => {
+    if (weekData.checks[t.id]) done++;
+  });
+  return total > 0 ? Math.round((done / total) * 100) : null;
+}
+
+function getAllTactics() {
+  const tactics = [];
+  state.goals.forEach((g, gi) => {
+    g.tactics.forEach(t => {
+      tactics.push({ ...t, goalIndex: gi });
+    });
+  });
+  return tactics;
+}
+
+function scoreColor(pct) {
+  if (pct >= 85) return 'var(--success)';
+  if (pct >= 70) return 'var(--warning)';
+  return 'var(--danger)';
+}
+
+function genId() { return 't' + Date.now() + Math.random().toString(36).slice(2,6); }
+
+// ===== Render: Header =====
+function renderHeader() {
+  const week = getCurrentWeek();
+  const days = getDaysLeft();
+  document.getElementById('weekBadge').textContent = week === 0 ? '未开始' : week > 12 ? '已完成' : `第 ${week} 周`;
+  document.getElementById('daysLeft').textContent = week === 0 ? '即将开始' : week > 12 ? '12 周已结束' : `剩余 ${days} 天`;
+}
+
+// ===== Render: Vision =====
+function renderVision() {
+  document.querySelectorAll('.vision-textarea').forEach(ta => {
+    const key = ta.dataset.key;
+    ta.value = state.vision[key] || '';
+    ta.oninput = () => { state.vision[key] = ta.value; saveState(); };
+  });
+}
+
+// ===== Render: Goals =====
+function renderGoals() {
+  const grid = document.getElementById('goalsGrid');
+  grid.innerHTML = '';
+  state.goals.forEach((g, i) => {
+    const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+    const color = GOAL_COLORS[i];
+    const circumference = 2 * Math.PI * 65;
+    const offset = circumference - (pct / 100) * circumference;
+
+    const div = document.createElement('div');
+    div.className = 'goal-card';
+    div.innerHTML = `
+      <div class="card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 160 160">
+            <circle class="ring-bg" cx="80" cy="80" r="65"/>
+            <circle class="ring-fill" cx="80" cy="80" r="65"
+              stroke="${color}"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${offset}"/>
+          </svg>
+          <div class="ring-label">
+            <div class="ring-pct" style="color:${color}">${pct}%</div>
+            <div class="ring-sub">${g.current} / ${g.target}</div>
+          </div>
+        </div>
+        <input class="goal-title-input" value="${escHtml(g.title)}" data-gi="${i}" data-field="title">
+        <div class="goal-values">
+          <span style="font-size:0.8rem;color:var(--text-2)">当前</span>
+          <input class="goal-input" type="number" value="${g.current}" data-gi="${i}" data-field="current">
+          <span style="font-size:0.8rem;color:var(--text-3)">/</span>
+          <span style="font-size:0.8rem;color:var(--text-2)">目标</span>
+          <input class="goal-input" type="number" value="${g.target}" data-gi="${i}" data-field="target">
+          <input class="goal-unit-input" value="${escHtml(g.unit)}" data-gi="${i}" data-field="unit" placeholder="单位">
+        </div>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+
+  // 绑定事件
+  grid.querySelectorAll('.goal-title-input, .goal-input, .goal-unit-input').forEach(el => {
+    el.addEventListener('change', () => {
+      const gi = parseInt(el.dataset.gi);
+      const field = el.dataset.field;
+      if (field === 'current' || field === 'target') {
+        state.goals[gi][field] = parseFloat(el.value) || 0;
+      } else {
+        state.goals[gi][field] = el.value;
+      }
+      saveState();
+      renderGoals();
+      renderScorecardGoalSelect();
+    });
+  });
+}
+
+// ===== Render: Scorecard =====
+function renderScorecard() {
+  const currentWeek = getCurrentWeek();
+  const activeWeek = state.currentScorecardWeek;
+
+  // Week tabs
+  const weeksDiv = document.getElementById('scorecardWeeks');
+  weeksDiv.innerHTML = '';
+  for (let w = 1; w <= 12; w++) {
+    const btn = document.createElement('button');
+    btn.className = 'week-tab' + (w === activeWeek ? ' active' : '');
+    btn.textContent = `W${w}`;
+    const score = getWeekScore(w);
+    if (score !== null) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = scoreColor(score);
+      btn.appendChild(dot);
+    }
+    if (w === currentWeek) {
+      btn.style.fontWeight = '700';
+    }
+    btn.onclick = () => { state.currentScorecardWeek = w; saveState(); renderScorecard(); };
+    weeksDiv.appendChild(btn);
+  }
+
+  // Tactics list
+  const tactics = getAllTactics();
+  const key = 'w' + activeWeek;
+  if (!state.scorecard[key]) state.scorecard[key] = { checks: {}, notes: '' };
+  const weekData = state.scorecard[key];
+
+  const list = document.getElementById('tacticsList');
+  list.innerHTML = '';
+  if (tactics.length === 0) {
+    list.innerHTML = '<div style="color:var(--text-3);font-size:0.85rem;padding:20px;text-align:center">在下方添加策略，或在目标卡片中定义</div>';
+  }
+  tactics.forEach(t => {
+    const checked = !!weekData.checks[t.id];
+    const row = document.createElement('div');
+    row.className = 'tactic-row';
+    row.innerHTML = `
+      <input type="checkbox" class="tactic-cb" ${checked ? 'checked' : ''} data-tid="${t.id}">
+      <span class="tactic-text ${checked ? 'done' : ''}">${escHtml(t.text)}</span>
+      <span class="tactic-goal-tag" style="background:${GOAL_COLORS[t.goalIndex]}">${escHtml(state.goals[t.goalIndex].title)}</span>
+      <button class="tactic-delete" data-tid="${t.id}" data-gi="${t.goalIndex}" title="删除策略">×</button>
+    `;
+    list.appendChild(row);
+  });
+
+  // Checkbox events
+  list.querySelectorAll('.tactic-cb').forEach(cb => {
+    cb.onchange = () => {
+      weekData.checks[cb.dataset.tid] = cb.checked;
+      saveState();
+      renderScorecard();
+      renderProgress();
+    };
+  });
+
+  // Delete events
+  list.querySelectorAll('.tactic-delete').forEach(btn => {
+    btn.onclick = () => {
+      const tid = btn.dataset.tid;
+      const gi = parseInt(btn.dataset.gi);
+      state.goals[gi].tactics = state.goals[gi].tactics.filter(t => t.id !== tid);
+      // 清除所有周的该 tactic check
+      Object.values(state.scorecard).forEach(w => { if(w.checks) delete w.checks[tid]; });
+      saveState();
+      renderScorecard();
+    };
+  });
+
+  // Notes
+  const notes = document.getElementById('weekNotes');
+  notes.value = weekData.notes || '';
+  notes.oninput = () => { weekData.notes = notes.value; saveState(); };
+
+  // Summary
+  const summary = document.getElementById('scorecardSummary');
+  const score = tactics.length > 0 ? getWeekScore(activeWeek) : null;
+  const pctDisplay = score !== null ? score : 0;
+  const circumference = 2 * Math.PI * 48;
+  const offset = circumference - (pctDisplay / 100) * circumference;
+  const color = score !== null ? scoreColor(score) : 'var(--text-3)';
+  let statusText = '—';
+  let statusBg = 'var(--bg-input)';
+  if (score !== null) {
+    if (score >= 85) { statusText = '达标'; statusBg = 'rgba(16,185,129,0.2)'; }
+    else if (score >= 70) { statusText = '接近'; statusBg = 'rgba(245,158,11,0.2)'; }
+    else { statusText = '需改进'; statusBg = 'rgba(239,68,68,0.2)'; }
+  }
+  summary.innerHTML = `
+    <div class="score-ring-wrap">
+      <svg viewBox="0 0 120 120" style="width:100%;height:100%;transform:rotate(-90deg)">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+          style="transition:stroke-dashoffset .6s ease"/>
+      </svg>
+      <div class="ring-label">
+        <div class="score-pct" style="color:${color}">${score !== null ? score + '%' : '—'}</div>
+        <div class="score-label">第 ${activeWeek} 周</div>
+      </div>
+    </div>
+    <div class="score-status" style="background:${statusBg};color:${color}">${statusText}</div>
+    <div style="font-size:0.75rem;color:var(--text-3)">目标 ≥ 85%</div>
+  `;
+
+  // Mini scores
+  const miniDiv = document.getElementById('miniScores');
+  miniDiv.innerHTML = '';
+  for (let w = 1; w <= 12; w++) {
+    const s = getWeekScore(w);
+    const el = document.createElement('div');
+    el.className = 'mini-score';
+    if (s !== null) {
+      el.style.background = scoreColor(s);
+      el.style.borderColor = 'transparent';
+      el.textContent = s + '%';
+    } else {
+      el.textContent = 'W' + w;
+    }
+    if (w === activeWeek) {
+      el.style.boxShadow = '0 0 0 2px var(--accent-1)';
+    }
+    el.style.cursor = 'pointer';
+    el.onclick = () => { state.currentScorecardWeek = w; saveState(); renderScorecard(); };
+    miniDiv.appendChild(el);
+  }
+}
+
+function renderScorecardGoalSelect() {
+  const sel = document.getElementById('newTacticGoal');
+  sel.innerHTML = '';
+  state.goals.forEach((g, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = g.title;
+    sel.appendChild(opt);
+  });
+}
+
+function addTactic() {
+  const input = document.getElementById('newTacticInput');
+  const goalSel = document.getElementById('newTacticGoal');
+  const text = input.value.trim();
+  if (!text) return;
+  const gi = parseInt(goalSel.value) || 0;
+  state.goals[gi].tactics.push({ id: genId(), text });
+  input.value = '';
+  saveState();
+  renderScorecard();
+}
+
+// ===== Render: Ideal Week =====
+let iwEditKey = null;
+
+function renderIdealWeek() {
+  // Legend
+  const legend = document.getElementById('catLegend');
+  legend.innerHTML = '';
+  CATEGORIES.forEach(c => {
+    const item = document.createElement('span');
+    item.className = 'cat-item';
+    item.innerHTML = `<span class="cat-dot" style="background:${c.color}"></span>${c.name}${c.desc ? '<span style="color:var(--text-3);font-size:0.7rem;margin-left:4px">(' + c.desc + ')</span>' : ''}`;
+    legend.appendChild(item);
+  });
+
+  // Grid
+  const grid = document.getElementById('idealWeekGrid');
+  grid.innerHTML = '';
+
+  // Header row
+  const corner = document.createElement('div');
+  corner.className = 'iw-header';
+  corner.textContent = '';
+  grid.appendChild(corner);
+  DAYS.forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'iw-header';
+    h.textContent = '周' + d;
+    grid.appendChild(h);
+  });
+
+  // Time rows
+  HOURS.forEach(hour => {
+    const timeCell = document.createElement('div');
+    timeCell.className = 'iw-time';
+    timeCell.textContent = String(hour).padStart(2,'0') + ':00';
+    grid.appendChild(timeCell);
+
+    DAYS.forEach((d, di) => {
+      const cell = document.createElement('div');
+      cell.className = 'iw-cell';
+      const key = di + '-' + hour;
+      const block = state.idealWeek[key];
+      if (block) {
+        const cat = CATEGORIES.find(c => c.id === block.cat);
+        const el = document.createElement('div');
+        el.className = 'iw-block';
+        el.style.background = cat ? cat.color : '#555';
+        el.textContent = block.label || (cat ? cat.name : '');
+        cell.appendChild(el);
+      }
+      cell.onclick = () => openIWModal(key);
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function openIWModal(key) {
+  iwEditKey = key;
+  const modal = document.getElementById('iwModal');
+  const catSel = document.getElementById('iwCatSelect');
+  const labelInput = document.getElementById('iwLabelInput');
+  const deleteBtn = document.getElementById('iwDeleteBtn');
+
+  catSel.innerHTML = '<option value="">选择类别…</option>';
+  CATEGORIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    catSel.appendChild(opt);
+  });
+
+  const existing = state.idealWeek[key];
+  if (existing) {
+    catSel.value = existing.cat || '';
+    labelInput.value = existing.label || '';
+    deleteBtn.style.display = '';
+  } else {
+    catSel.value = '';
+    labelInput.value = '';
+    deleteBtn.style.display = 'none';
+  }
+  modal.classList.add('show');
+  setTimeout(() => labelInput.focus(), 100);
+}
+
+function saveIWBlock() {
+  const cat = document.getElementById('iwCatSelect').value;
+  const label = document.getElementById('iwLabelInput').value.trim();
+  if (!cat) { closeModals(); return; }
+  state.idealWeek[iwEditKey] = { cat, label };
+  saveState();
+  closeModals();
+  renderIdealWeek();
+}
+
+function deleteIWBlock() {
+  delete state.idealWeek[iwEditKey];
+  saveState();
+  closeModals();
+  renderIdealWeek();
+}
+
+// ===== Render: Emotional Cycle =====
+function renderEmotion() {
+  const currentWeek = getCurrentWeek();
+  const timeline = document.getElementById('emotionTimeline');
+  const detail = document.getElementById('emotionDetail');
+
+  let activePhase = EMOTION_PHASES[0];
+  timeline.innerHTML = '';
+  EMOTION_PHASES.forEach(phase => {
+    const isActive = phase.weeks.includes(currentWeek);
+    if (isActive) activePhase = phase;
+    const div = document.createElement('div');
+    div.className = 'emotion-phase' + (isActive ? ' active' : '');
+    div.style.background = isActive ? phase.bg : 'var(--bg-input)';
+    div.innerHTML = `
+      <div class="phase-icon">${phase.icon}</div>
+      <div class="phase-name" style="color:${phase.color}">${phase.name}</div>
+      <div class="phase-weeks">第 ${phase.weeks[0]}-${phase.weeks[phase.weeks.length-1]} 周</div>
+    `;
+    timeline.appendChild(div);
+  });
+
+  // 如果还没开始或已结束
+  if (currentWeek === 0) {
+    detail.innerHTML = `<h3>12 周还未开始</h3><p>设置起始日期后，这里会根据当前日期自动显示你所处的情绪阶段。</p>`;
+    return;
+  }
+  if (currentWeek > 12) {
+    detail.innerHTML = `<h3>12 周已完成！🎉</h3><p>恭喜你完成了这一轮。回顾你的记分卡，总结经验，开始规划下一个 12 周。</p>`;
+    return;
+  }
+
+  detail.style.borderColor = activePhase.color + '40';
+  detail.innerHTML = `
+    <h3 style="color:${activePhase.color}">${activePhase.icon} ${activePhase.name} — 第 ${currentWeek} 周</h3>
+    <p>${activePhase.desc}</p>
+    <ul class="emotion-tips">
+      ${activePhase.tips.map(t => `<li>${t}</li>`).join('')}
+    </ul>
+  `;
+}
+
+// ===== Render: WAM =====
+function renderWam() {
+  const activeWeek = state.currentScorecardWeek;
+  if (!state.wam) state.wam = {};
+  if (!state.wamPartners) state.wamPartners = [];
+
+  // Partners
+  const partnersDiv = document.getElementById('wamPartners');
+  partnersDiv.innerHTML = '';
+  state.wamPartners.forEach((p, i) => {
+    const tag = document.createElement('span');
+    tag.style.cssText = 'background:var(--bg-input);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:0.8rem;color:var(--text-1);display:flex;align-items:center;gap:6px';
+    tag.innerHTML = `${escHtml(p)} <button style="background:none;border:none;color:var(--text-3);cursor:pointer;font-size:0.9rem;padding:0 2px" onclick="removeWamPartner(${i})">×</button>`;
+    partnersDiv.appendChild(tag);
+  });
+
+  // Week tabs
+  const weeksDiv = document.getElementById('wamWeeks');
+  weeksDiv.innerHTML = '';
+  for (let w = 1; w <= 12; w++) {
+    const btn = document.createElement('button');
+    btn.className = 'week-tab' + (w === activeWeek ? ' active' : '');
+    btn.textContent = `W${w}`;
+    const wamData = state.wam['w' + w];
+    if (wamData && wamData.done) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = 'var(--success)';
+      btn.appendChild(dot);
+    }
+    btn.onclick = () => { state.currentScorecardWeek = w; saveState(); renderScorecard(); renderWam(); };
+    weeksDiv.appendChild(btn);
+  }
+
+  // WAM data
+  const key = 'w' + activeWeek;
+  if (!state.wam[key]) state.wam[key] = { done: false, q1: '', q2: '', q3: '' };
+  const wamData = state.wam[key];
+
+  const doneCheck = document.getElementById('wamDoneCheck');
+  doneCheck.checked = !!wamData.done;
+  doneCheck.onchange = () => { wamData.done = doneCheck.checked; saveState(); renderWam(); };
+
+  document.querySelectorAll('.wam-q').forEach(ta => {
+    const q = ta.dataset.q;
+    ta.value = wamData[q] || '';
+    ta.oninput = () => { wamData[q] = ta.value; saveState(); };
+  });
+}
+
+function addWamPartner() {
+  const input = document.getElementById('newPartnerInput');
+  const name = input.value.trim();
+  if (!name) return;
+  if (!state.wamPartners) state.wamPartners = [];
+  state.wamPartners.push(name);
+  input.value = '';
+  saveState();
+  renderWam();
+}
+
+function removeWamPartner(index) {
+  state.wamPartners.splice(index, 1);
+  saveState();
+  renderWam();
+}
+
+// ===== Render: Progress =====
+function renderProgress() {
+  const currentWeek = getCurrentWeek();
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+
+  for (let w = 1; w <= 12; w++) {
+    const div = document.createElement('div');
+    div.className = 'progress-week';
+    const score = getWeekScore(w);
+    if (w < currentWeek) {
+      div.classList.add('past');
+      div.style.background = score !== null ? scoreColor(score) : 'var(--text-3)';
+      div.style.borderColor = 'transparent';
+    } else if (w === currentWeek) {
+      div.classList.add('current');
+      if (score !== null) {
+        div.style.background = scoreColor(score);
+        div.style.borderColor = 'transparent';
+        div.classList.add('past');
+      }
+    }
+    div.textContent = w;
+    bar.appendChild(div);
+  }
+
+  // Stats
+  const stats = document.getElementById('progressStats');
+  let totalScore = 0, scoredWeeks = 0;
+  let greenWeeks = 0;
+  for (let w = 1; w <= 12; w++) {
+    const s = getWeekScore(w);
+    if (s !== null) {
+      totalScore += s;
+      scoredWeeks++;
+      if (s >= 85) greenWeeks++;
+    }
+  }
+  const avgScore = scoredWeeks > 0 ? Math.round(totalScore / scoredWeeks) : 0;
+  const completion = Math.round(((currentWeek > 12 ? 12 : Math.max(0, currentWeek - 1)) / 12) * 100);
+  const daysLeft = getDaysLeft();
+
+  stats.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value" style="color:${scoredWeeks > 0 ? scoreColor(avgScore) : 'var(--text-3)'}">${scoredWeeks > 0 ? avgScore + '%' : '—'}</div>
+      <div class="stat-label">平均执行率</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--success)">${greenWeeks}</div>
+      <div class="stat-label">达标周数 (≥85%)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent-1)">${completion}%</div>
+      <div class="stat-label">时间进度</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${daysLeft}</div>
+      <div class="stat-label">剩余天数</div>
+    </div>
+  `;
+}
+
+// ===== Modals & Settings =====
+function showSettings() {
+  document.getElementById('startDateInput').value = state.startDate;
+  document.getElementById('settingsModal').classList.add('show');
+}
+
+function saveSettings() {
+  const date = document.getElementById('startDateInput').value;
+  if (date) state.startDate = date;
+  saveState();
+  closeModals();
+  renderAll();
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+}
+
+function resetData() {
+  state = defaultState();
+  saveState();
+  renderAll();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '12-week-year-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported.startDate && imported.goals) {
+        state = imported;
+        saveState();
+        renderAll();
+        alert('导入成功！');
+      } else {
+        alert('文件格式不正确');
+      }
+    } catch(err) {
+      alert('导入失败：' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ===== Escape HTML =====
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+
+// ===== Nav Tabs =====
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const section = document.getElementById('sec-' + tab.dataset.section);
+    if (section) section.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModals();
+  });
+});
+
+// ESC to close modals
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModals();
+});
+
+// ===== Render All =====
+function renderAll() {
+  renderHeader();
+  renderVision();
+  renderGoals();
+  renderScorecardGoalSelect();
+  renderScorecard();
+  renderWam();
+  renderIdealWeek();
+  renderEmotion();
+  renderProgress();
+}
+
+// ===== Init =====
+renderAll();
+</script>
+</body>
+</html>
