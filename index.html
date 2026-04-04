@@ -393,6 +393,91 @@ input, textarea, select { font-family: inherit; }
 .tactic-row:hover .tactic-delete { opacity: 1; }
 .tactic-delete:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
 
+/* ===== Sub Tabs (scorecard view toggle) ===== */
+.sub-tabs {
+  display: flex; gap: 4px; margin-bottom: 14px;
+}
+.sub-tab {
+  padding: 5px 14px; border-radius: 8px 8px 0 0;
+  background: transparent; border: 1px solid var(--border); border-bottom: none;
+  color: var(--text-2); font-size: 0.78rem; cursor: pointer;
+  transition: var(--transition);
+}
+.sub-tab:hover { color: var(--text-1); background: var(--bg-card); }
+.sub-tab.active {
+  color: var(--accent-1); background: var(--bg-card);
+  border-color: var(--accent-1); border-bottom: none;
+}
+
+/* ===== Daily View ===== */
+.daily-header {
+  font-size: 0.9rem; color: var(--text-2); margin-bottom: 12px;
+  padding: 8px 12px; background: var(--bg-input); border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 8px;
+}
+.daily-header .today-date { font-weight: 700; color: var(--text-1); }
+.daily-footer {
+  margin-top: 12px; padding: 8px 14px; background: var(--bg-input);
+  border-radius: var(--radius-sm); font-size: 0.85rem; color: var(--text-2);
+  text-align: center;
+}
+.daily-footer .done-count { color: var(--success); font-weight: 700; }
+
+/* ===== Weekly Grid View ===== */
+.weekly-grid-table {
+  display: grid;
+  grid-template-columns: 1fr repeat(7, 36px) auto;
+  gap: 1px;
+  font-size: 0.75rem;
+  margin-top: 12px;
+}
+.wg-header {
+  text-align: center; padding: 6px 2px; color: var(--text-2); font-weight: 600;
+  background: rgba(255,255,255,0.04); font-size: 0.7rem;
+}
+.wg-tactic-name {
+  padding: 6px 8px; font-size: 0.78rem; color: var(--text-1);
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg-input); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wg-cell {
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px; background: var(--bg-input);
+}
+.wg-cb {
+  appearance: none; width: 15px; height: 15px; border-radius: 4px;
+  border: 1.5px solid var(--text-3); background: transparent; cursor: pointer;
+  transition: var(--transition); position: relative; flex-shrink: 0;
+}
+.wg-cb:checked {
+  background: var(--success); border-color: var(--success);
+}
+.wg-cb:checked::after {
+  content: '✓'; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); color: #fff; font-size: 9px; font-weight: 700;
+}
+.wg-result {
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px 6px; font-size: 0.72rem; font-weight: 600;
+  background: var(--bg-input); white-space: nowrap;
+}
+.wg-result.met { color: var(--success); }
+.wg-result.unmet { color: var(--danger); }
+.weekly-score-footer {
+  margin-top: 12px; padding: 10px 14px; background: var(--bg-input);
+  border-radius: var(--radius-sm); display: flex; align-items: center;
+  justify-content: center; gap: 16px; font-size: 0.85rem;
+}
+.weekly-score-footer .ws-pct { font-weight: 800; font-size: 1.1rem; }
+
+/* ===== Freq input in add-tactic row ===== */
+.add-tactic-freq-input {
+  width: 48px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 4px; color: var(--text-1); text-align: center;
+  font-size: 0.82rem;
+}
+.add-tactic-freq-input:focus { outline: none; border-color: var(--accent-1); }
+
 /* ===== Responsive ===== */
 @media (max-width: 600px) {
   .goals-grid { grid-template-columns: 1fr; }
@@ -427,7 +512,7 @@ input, textarea, select { font-family: inherit; }
 <nav class="nav-tabs" id="navTabs">
   <button class="nav-tab active" data-section="vision">愿景</button>
   <button class="nav-tab" data-section="goals">目标仪表盘</button>
-  <button class="nav-tab" data-section="scorecard">每周记分卡</button>
+  <button class="nav-tab" data-section="scorecard">记分卡</button>
   <button class="nav-tab" data-section="wam">WAM 问责</button>
   <button class="nav-tab" data-section="idealweek">理想的一周</button>
   <button class="nav-tab" data-section="emotion">情绪周期</button>
@@ -469,21 +554,36 @@ input, textarea, select { font-family: inherit; }
 
   <!-- ===== 3. Scorecard ===== -->
   <section class="section" id="sec-scorecard">
-    <div class="section-title"><span class="icon">📋</span> 每周记分卡</div>
+    <div class="section-title"><span class="icon">📋</span> 记分卡</div>
     <div class="card">
-      <div class="scorecard-weeks" id="scorecardWeeks"></div>
-      <div class="scorecard-content">
-        <div>
-          <div class="tactics-list" id="tacticsList"></div>
-          <div class="add-tactic-row">
-            <input class="add-tactic-input" id="newTacticInput" placeholder="添加新策略…" onkeydown="if(event.key==='Enter')addTactic()">
-            <select class="add-tactic-goal-select" id="newTacticGoal"></select>
-            <button class="btn btn-primary btn-sm" onclick="addTactic()">+</button>
-          </div>
-          <textarea class="scorecard-notes" id="weekNotes" placeholder="本周笔记…"></textarea>
-        </div>
-        <div class="scorecard-summary" id="scorecardSummary"></div>
+      <!-- 子视图切换 -->
+      <div class="sub-tabs" id="scorecardSubTabs">
+        <button class="sub-tab active" data-view="daily">今日 ✓</button>
+        <button class="sub-tab" data-view="weekly">本周 📊</button>
       </div>
+      <div class="scorecard-weeks" id="scorecardWeeks"></div>
+
+      <!-- 今日视图 -->
+      <div id="dailyView">
+        <div class="daily-header" id="dailyHeader"></div>
+        <div class="tactics-list" id="dailyTacticsList"></div>
+        <div class="daily-footer" id="dailyFooter"></div>
+      </div>
+
+      <!-- 本周视图 -->
+      <div id="weeklyView" style="display:none">
+        <div id="weeklyGrid"></div>
+        <div class="weekly-score-footer" id="weeklyScoreFooter"></div>
+      </div>
+
+      <!-- 共享：添加战术 + 笔记 -->
+      <div class="add-tactic-row">
+        <input class="add-tactic-input" id="newTacticInput" placeholder="添加新策略…" onkeydown="if(event.key==='Enter')addTactic()">
+        <select class="add-tactic-goal-select" id="newTacticGoal"></select>
+        <input class="add-tactic-freq-input" id="newTacticFreq" type="number" min="1" max="7" value="1" title="每周目标频率">
+        <button class="btn btn-primary btn-sm" onclick="addTactic()">+</button>
+      </div>
+      <textarea class="scorecard-notes" id="weekNotes" placeholder="本周笔记…"></textarea>
       <div class="mini-scores" id="miniScores"></div>
     </div>
   </section>
@@ -647,7 +747,8 @@ function emptyState() {
     wam: {},
     wamPartners: [],
     currentScorecardWeek: 1,
-    _v: 3
+    _scorecardView: 'daily', // 'daily' or 'weekly'
+    _v: 4
   };
 }
 
@@ -684,12 +785,44 @@ function loadLocalState() {
   return null;
 }
 
+// v3 -> v4 迁移：把 scorecard.wN.checks 转换为 scorecard.wN.daily
+function migrateV3toV4(s) {
+  if (!s.scorecard) s.scorecard = {};
+  Object.keys(s.scorecard).forEach(wKey => {
+    const week = s.scorecard[wKey];
+    if (week.checks && !week.daily) {
+      // 旧格式：checks = { tid: bool }，迁移到 daily：所有天都标记
+      const daily = {};
+      for (let d = 0; d < 7; d++) {
+        daily[String(d)] = {};
+        Object.keys(week.checks).forEach(tid => {
+          if (week.checks[tid]) daily[String(d)][tid] = true;
+        });
+      }
+      week.daily = daily;
+      delete week.checks;
+    }
+  });
+  // 确保所有战术都有 freq 字段
+  if (s.goals) {
+    s.goals.forEach(g => {
+      if (g.tactics) g.tactics.forEach(t => {
+        if (t.freq === undefined) t.freq = 1;
+      });
+    });
+  }
+  if (!s._scorecardView) s._scorecardView = 'daily';
+  s._v = 4;
+  return s;
+}
+
 // 初始化逻辑：localStorage 优先，没有则从 data.json 加载，都没有用空白
 async function initState() {
   const local = loadLocalState();
-  if (local && local._v >= 3) return local; // localStorage 有最新数据，直接用
+  if (local && local._v >= 4) return local; // localStorage 有 v4 数据，直接用
+  if (local && local._v >= 3) return migrateV3toV4(local); // v3 -> v4 迁移
   const remote = await fetchRemoteData(); // 尝试从 data.json 加载
-  if (remote) { remote._v = 3; return remote; }
+  if (remote) return migrateV3toV4(remote);
   return emptyState(); // 兜底：空白
 }
 
@@ -716,24 +849,52 @@ function getDaysLeft() {
   return Math.max(0, diff);
 }
 
+// 返回今天在当前周内的天索引 0=周一, 6=周日
+// 如果不在任何 12 周范围内，返回当前星期几对应的 0-6
+function getTodayDayIndex() {
+  const now = new Date();
+  const start = new Date(state.startDate + 'T00:00:00');
+  const diffMs = now - start;
+  if (diffMs < 0) {
+    // 还没开始，返回当前星期几（JS: 0=Sun -> 我们: 6; 1=Mon -> 0; ...）
+    const jsDay = now.getDay();
+    return jsDay === 0 ? 6 : jsDay - 1;
+  }
+  const diffDays = Math.floor(diffMs / (1000*60*60*24));
+  const dayInWeek = diffDays % 7; // 0=周一(startDate 是周一), 6=周日
+  return dayInWeek;
+}
+
+// 返回当前周的 scorecard key，如 "w2"
+function getCurrentWeekKey() {
+  return 'w' + getCurrentWeek();
+}
+
+// 新算法：基于 daily 数据计算周分数
 function getWeekScore(weekNum) {
   const key = 'w' + weekNum;
   const weekData = state.scorecard[key];
-  if (!weekData || !weekData.checks) return null;
+  if (!weekData || !weekData.daily) return null;
   const allTactics = getAllTactics();
   if (allTactics.length === 0) return null;
-  let done = 0, total = allTactics.length;
-  allTactics.forEach((t, i) => {
-    if (weekData.checks[t.id]) done++;
+  let completed = 0;
+  allTactics.forEach(t => {
+    const freq = t.freq || 1;
+    let tickedDays = 0;
+    for (let d = 0; d < 7; d++) {
+      const dayData = weekData.daily[String(d)];
+      if (dayData && dayData[t.id]) tickedDays++;
+    }
+    if (tickedDays >= freq) completed++;
   });
-  return total > 0 ? Math.round((done / total) * 100) : null;
+  return Math.round((completed / allTactics.length) * 100);
 }
 
 function getAllTactics() {
   const tactics = [];
   state.goals.forEach((g, gi) => {
     g.tactics.forEach(t => {
-      tactics.push({ ...t, goalIndex: gi });
+      tactics.push({ ...t, freq: t.freq || 1, goalIndex: gi });
     });
   });
   return tactics;
@@ -823,9 +984,29 @@ function renderGoals() {
 }
 
 // ===== Render: Scorecard =====
+const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+function ensureWeekData(weekKey) {
+  if (!state.scorecard[weekKey]) state.scorecard[weekKey] = { daily: {}, notes: '' };
+  const w = state.scorecard[weekKey];
+  if (!w.daily) w.daily = {};
+  for (let d = 0; d < 7; d++) {
+    if (!w.daily[String(d)]) w.daily[String(d)] = {};
+  }
+  return w;
+}
+
 function renderScorecard() {
   const currentWeek = getCurrentWeek();
   const activeWeek = state.currentScorecardWeek;
+  const view = state._scorecardView || 'daily';
+
+  // 子视图切换标签状态同步
+  document.querySelectorAll('#scorecardSubTabs .sub-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  document.getElementById('dailyView').style.display = view === 'daily' ? '' : 'none';
+  document.getElementById('weeklyView').style.display = view === 'weekly' ? '' : 'none';
 
   // Week tabs
   const weeksDiv = document.getElementById('scorecardWeeks');
@@ -841,31 +1022,64 @@ function renderScorecard() {
       dot.style.background = scoreColor(score);
       btn.appendChild(dot);
     }
-    if (w === currentWeek) {
-      btn.style.fontWeight = '700';
-    }
+    if (w === currentWeek) btn.style.fontWeight = '700';
     btn.onclick = () => { state.currentScorecardWeek = w; saveState(); renderScorecard(); };
     weeksDiv.appendChild(btn);
   }
 
-  // Tactics list
   const tactics = getAllTactics();
-  const key = 'w' + activeWeek;
-  if (!state.scorecard[key]) state.scorecard[key] = { checks: {}, notes: '' };
-  const weekData = state.scorecard[key];
+  const weekKey = 'w' + activeWeek;
+  const weekData = ensureWeekData(weekKey);
 
-  const list = document.getElementById('tacticsList');
+  // Notes
+  const notes = document.getElementById('weekNotes');
+  notes.value = weekData.notes || '';
+  notes.oninput = () => { weekData.notes = notes.value; saveState(); };
+
+  if (view === 'daily') {
+    renderDailyView(tactics, weekData, activeWeek, currentWeek);
+  } else {
+    renderWeeklyView(tactics, weekData, activeWeek, currentWeek);
+  }
+
+  // Mini scores
+  renderMiniScores(activeWeek);
+}
+
+function renderDailyView(tactics, weekData, activeWeek, currentWeek) {
+  const todayIdx = getTodayDayIndex();
+  const isCurrentWeek = (activeWeek === currentWeek);
+
+  // 如果查看的不是当前周，显示周一（index 0）
+  const dayIdx = isCurrentWeek ? todayIdx : 0;
+
+  // 日期显示
+  const header = document.getElementById('dailyHeader');
+  const start = new Date(state.startDate + 'T00:00:00');
+  const dayDate = new Date(start);
+  dayDate.setDate(dayDate.getDate() + (activeWeek - 1) * 7 + dayIdx);
+  const dateStr = dayDate.toISOString().split('T')[0];
+  header.innerHTML = `<span class="today-date">${dateStr} ${DAY_NAMES[dayIdx]}</span>` +
+    (isCurrentWeek ? ' <span style="color:var(--accent-1);font-size:0.78rem">（今天）</span>' : '');
+
+  const list = document.getElementById('dailyTacticsList');
   list.innerHTML = '';
   if (tactics.length === 0) {
     list.innerHTML = '<div style="color:var(--text-3);font-size:0.85rem;padding:20px;text-align:center">在下方添加策略，或在目标卡片中定义</div>';
   }
+
+  const dayData = weekData.daily[String(dayIdx)] || {};
+  let doneCount = 0;
+
   tactics.forEach(t => {
-    const checked = !!weekData.checks[t.id];
+    const checked = !!dayData[t.id];
+    if (checked) doneCount++;
     const row = document.createElement('div');
     row.className = 'tactic-row';
     row.innerHTML = `
       <input type="checkbox" class="tactic-cb" ${checked ? 'checked' : ''} data-tid="${t.id}">
       <span class="tactic-text ${checked ? 'done' : ''}">${escHtml(t.text)}</span>
+      <span style="font-size:0.68rem;color:var(--text-3)">${t.freq}/周</span>
       <span class="tactic-goal-tag" style="background:${GOAL_COLORS[t.goalIndex]}">${escHtml(state.goals[t.goalIndex].title)}</span>
       <button class="tactic-delete" data-tid="${t.id}" data-gi="${t.goalIndex}" title="删除策略">×</button>
     `;
@@ -875,7 +1089,12 @@ function renderScorecard() {
   // Checkbox events
   list.querySelectorAll('.tactic-cb').forEach(cb => {
     cb.onchange = () => {
-      weekData.checks[cb.dataset.tid] = cb.checked;
+      if (!weekData.daily[String(dayIdx)]) weekData.daily[String(dayIdx)] = {};
+      if (cb.checked) {
+        weekData.daily[String(dayIdx)][cb.dataset.tid] = true;
+      } else {
+        delete weekData.daily[String(dayIdx)][cb.dataset.tid];
+      }
       saveState();
       renderScorecard();
       renderProgress();
@@ -884,54 +1103,115 @@ function renderScorecard() {
 
   // Delete events
   list.querySelectorAll('.tactic-delete').forEach(btn => {
-    btn.onclick = () => {
-      const tid = btn.dataset.tid;
-      const gi = parseInt(btn.dataset.gi);
-      state.goals[gi].tactics = state.goals[gi].tactics.filter(t => t.id !== tid);
-      // 清除所有周的该 tactic check
-      Object.values(state.scorecard).forEach(w => { if(w.checks) delete w.checks[tid]; });
-      saveState();
-      renderScorecard();
-    };
+    btn.onclick = () => deleteTactic(btn.dataset.tid, parseInt(btn.dataset.gi));
   });
 
-  // Notes
-  const notes = document.getElementById('weekNotes');
-  notes.value = weekData.notes || '';
-  notes.oninput = () => { weekData.notes = notes.value; saveState(); };
+  // Footer
+  const footer = document.getElementById('dailyFooter');
+  footer.innerHTML = `今日完成 <span class="done-count">${doneCount}</span> / ${tactics.length}`;
+}
 
-  // Summary
-  const summary = document.getElementById('scorecardSummary');
-  const score = tactics.length > 0 ? getWeekScore(activeWeek) : null;
-  const pctDisplay = score !== null ? score : 0;
-  const circumference = 2 * Math.PI * 48;
-  const offset = circumference - (pctDisplay / 100) * circumference;
-  const color = score !== null ? scoreColor(score) : 'var(--text-3)';
-  let statusText = '—';
-  let statusBg = 'var(--bg-input)';
-  if (score !== null) {
-    if (score >= 85) { statusText = '达标'; statusBg = 'rgba(16,185,129,0.2)'; }
-    else if (score >= 70) { statusText = '接近'; statusBg = 'rgba(245,158,11,0.2)'; }
-    else { statusText = '需改进'; statusBg = 'rgba(239,68,68,0.2)'; }
+function renderWeeklyView(tactics, weekData, activeWeek, currentWeek) {
+  const grid = document.getElementById('weeklyGrid');
+  grid.innerHTML = '';
+
+  if (tactics.length === 0) {
+    grid.innerHTML = '<div style="color:var(--text-3);font-size:0.85rem;padding:20px;text-align:center">在下方添加策略</div>';
+    document.getElementById('weeklyScoreFooter').innerHTML = '';
+    return;
   }
-  summary.innerHTML = `
-    <div class="score-ring-wrap">
-      <svg viewBox="0 0 120 120" style="width:100%;height:100%;transform:rotate(-90deg)">
-        <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
-        <circle cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="8"
-          stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
-          style="transition:stroke-dashoffset .6s ease"/>
-      </svg>
-      <div class="ring-label">
-        <div class="score-pct" style="color:${color}">${score !== null ? score + '%' : '—'}</div>
-        <div class="score-label">第 ${activeWeek} 周</div>
-      </div>
-    </div>
-    <div class="score-status" style="background:${statusBg};color:${color}">${statusText}</div>
-    <div style="font-size:0.75rem;color:var(--text-3)">目标 ≥ 85%</div>
-  `;
 
-  // Mini scores
+  // 构建 CSS grid 表格
+  const table = document.createElement('div');
+  table.className = 'weekly-grid-table';
+
+  // 表头行：策略名 | 一 | 二 | 三 | 四 | 五 | 六 | 日 | 达标
+  const cornerH = document.createElement('div');
+  cornerH.className = 'wg-header';
+  cornerH.textContent = '策略';
+  cornerH.style.textAlign = 'left';
+  cornerH.style.paddingLeft = '8px';
+  table.appendChild(cornerH);
+  for (let d = 0; d < 7; d++) {
+    const h = document.createElement('div');
+    h.className = 'wg-header';
+    h.textContent = DAY_NAMES[d].replace('周', '');
+    table.appendChild(h);
+  }
+  const resultH = document.createElement('div');
+  resultH.className = 'wg-header';
+  resultH.textContent = '达标';
+  table.appendChild(resultH);
+
+  // 数据行
+  tactics.forEach(t => {
+    // 策略名称
+    const nameCell = document.createElement('div');
+    nameCell.className = 'wg-tactic-name';
+    nameCell.innerHTML = `<span class="tactic-goal-tag" style="background:${GOAL_COLORS[t.goalIndex]};padding:1px 5px;font-size:0.6rem;border-radius:3px">&nbsp;</span> ${escHtml(t.text)}`;
+    nameCell.title = t.text;
+    table.appendChild(nameCell);
+
+    let tickedDays = 0;
+    // 7 天 checkbox
+    for (let d = 0; d < 7; d++) {
+      const cell = document.createElement('div');
+      cell.className = 'wg-cell';
+      const dayData = weekData.daily[String(d)] || {};
+      const checked = !!dayData[t.id];
+      if (checked) tickedDays++;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'wg-cb';
+      cb.checked = checked;
+      cb.dataset.tid = t.id;
+      cb.dataset.day = d;
+      cb.onchange = () => {
+        if (!weekData.daily[String(d)]) weekData.daily[String(d)] = {};
+        if (cb.checked) {
+          weekData.daily[String(d)][t.id] = true;
+        } else {
+          delete weekData.daily[String(d)][t.id];
+        }
+        saveState();
+        renderScorecard();
+        renderProgress();
+      };
+      cell.appendChild(cb);
+      table.appendChild(cell);
+    }
+
+    // 达标结果
+    const result = document.createElement('div');
+    const freq = t.freq || 1;
+    const met = tickedDays >= freq;
+    result.className = 'wg-result ' + (met ? 'met' : 'unmet');
+    result.textContent = `${tickedDays}/${freq} ${met ? '✓' : '✗'}`;
+    table.appendChild(result);
+  });
+
+  grid.appendChild(table);
+
+  // 周执行分数
+  const score = getWeekScore(activeWeek);
+  const footer = document.getElementById('weeklyScoreFooter');
+  if (score !== null) {
+    const color = scoreColor(score);
+    let statusText = '需改进';
+    if (score >= 85) statusText = '达标';
+    else if (score >= 70) statusText = '接近';
+    footer.innerHTML = `
+      <span style="color:var(--text-2)">第 ${activeWeek} 周执行分数</span>
+      <span class="ws-pct" style="color:${color}">${score}%</span>
+      <span class="score-status" style="background:${score >= 85 ? 'rgba(16,185,129,0.2)' : score >= 70 ? 'rgba(245,158,11,0.2)' : 'rgba(239,68,68,0.2)'};color:${color}">${statusText}</span>
+      <span style="font-size:0.72rem;color:var(--text-3)">目标 ≥ 85%</span>
+    `;
+  } else {
+    footer.innerHTML = `<span style="color:var(--text-3)">暂无数据</span>`;
+  }
+}
+
+function renderMiniScores(activeWeek) {
   const miniDiv = document.getElementById('miniScores');
   miniDiv.innerHTML = '';
   for (let w = 1; w <= 12; w++) {
@@ -945,13 +1225,23 @@ function renderScorecard() {
     } else {
       el.textContent = 'W' + w;
     }
-    if (w === activeWeek) {
-      el.style.boxShadow = '0 0 0 2px var(--accent-1)';
-    }
+    if (w === activeWeek) el.style.boxShadow = '0 0 0 2px var(--accent-1)';
     el.style.cursor = 'pointer';
     el.onclick = () => { state.currentScorecardWeek = w; saveState(); renderScorecard(); };
     miniDiv.appendChild(el);
   }
+}
+
+function deleteTactic(tid, gi) {
+  state.goals[gi].tactics = state.goals[gi].tactics.filter(t => t.id !== tid);
+  // 清除所有周的所有天的该 tactic
+  Object.values(state.scorecard).forEach(w => {
+    if (w.daily) {
+      Object.values(w.daily).forEach(dayData => { delete dayData[tid]; });
+    }
+  });
+  saveState();
+  renderScorecard();
 }
 
 function renderScorecardGoalSelect() {
@@ -968,11 +1258,14 @@ function renderScorecardGoalSelect() {
 function addTactic() {
   const input = document.getElementById('newTacticInput');
   const goalSel = document.getElementById('newTacticGoal');
+  const freqInput = document.getElementById('newTacticFreq');
   const text = input.value.trim();
   if (!text) return;
   const gi = parseInt(goalSel.value) || 0;
-  state.goals[gi].tactics.push({ id: genId(), text });
+  const freq = Math.max(1, Math.min(7, parseInt(freqInput.value) || 1));
+  state.goals[gi].tactics.push({ id: genId(), text, freq });
   input.value = '';
+  freqInput.value = '1';
   saveState();
   renderScorecard();
 }
@@ -1278,8 +1571,7 @@ async function syncFromSource() {
   const remote = await fetchRemoteData();
   if (remote) {
     if (confirm('从 data.json 同步将覆盖当前数据，确定吗？')) {
-      remote._v = 3;
-      state = remote;
+      state = migrateV3toV4(remote);
       saveState();
       renderAll();
       closeModals();
@@ -1335,6 +1627,15 @@ document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.classList.add('active');
     const section = document.getElementById('sec-' + tab.dataset.section);
     if (section) section.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// Sub-tab switching (scorecard daily/weekly)
+document.querySelectorAll('#scorecardSubTabs .sub-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state._scorecardView = btn.dataset.view;
+    saveState();
+    renderScorecard();
   });
 });
 

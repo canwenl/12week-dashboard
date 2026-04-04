@@ -13,8 +13,8 @@
       "current": 8,
       "unit": "支",
       "tactics": [
-        { "id": "t_yt1", "text": "周一至周五通勤时按下录音键，无论有无灵感，录制真实想法" },
-        { "id": "t_yt2", "text": "回家后 AI 后期一键发布（零后期）" }
+        { "id": "t_yt1", "text": "周一至周五通勤时按下录音键，无论有无灵感，录制真实想法", "freq": 5 },
+        { "id": "t_yt2", "text": "回家后 AI 后期一键发布（零后期）", "freq": 5 }
       ]
     },
     {
@@ -23,8 +23,8 @@
       "current": 0,
       "unit": "min/km",
       "tactics": [
-        { "id": "t_run1", "text": "周二下班后 5-6PM 跑步 1 小时（Zone 2 心率）" },
-        { "id": "t_run2", "text": "周六、周日各跑步 1 小时（Zone 2 心率）" }
+        { "id": "t_run1", "text": "周二下班后 5-6PM 跑步 1 小时（Zone 2 心率）", "freq": 1 },
+        { "id": "t_run2", "text": "周六、周日各跑步 1 小时（Zone 2 心率）", "freq": 2 }
       ]
     },
     {
@@ -33,15 +33,15 @@
       "current": 0,
       "unit": "个(引体)",
       "tactics": [
-        { "id": "t_push1", "text": "每天早上起床后做俯卧撑，从 20 个开始每天 +1" },
-        { "id": "t_pull1", "text": "每周三次带老婆孩子去健身房，完成引体向上训练" },
-        { "id": "t_sleep1", "text": "每晚 10:30 前上床，保证 6-8 小时睡眠" }
+        { "id": "t_push1", "text": "每天早上起床后做俯卧撑，从 20 个开始每天 +1", "freq": 7 },
+        { "id": "t_pull1", "text": "每周三次带老婆孩子去健身房，完成引体向上训练", "freq": 3 },
+        { "id": "t_sleep1", "text": "每晚 10:30 前上床，保证 6-8 小时睡眠", "freq": 7 }
       ]
     }
   ],
   "scoring": {
     "dailyTick": "每晚睡前 1-2 分钟打勾，不算百分比",
-    "weeklyScore": "周日晚汇总，算周执行分数",
+    "weeklyScore": "周一早上 5:00 汇总，算周执行分数",
     "flexRule": "战术按周计数。只有身体伤病/极端天气/家人紧急才允许换天。问自己：在问「如何补」还是「是否做」？"
   },
   "scorecard": {
@@ -117,17 +117,10 @@
     "5-16": { "cat": "breakout", "label": "突破块 — 纯休息" },
     "5-17": { "cat": "breakout", "label": "突破块 — 纯休息" },
     "5-18": { "cat": "breakout", "label": "突破块 — 纯休息" },
-    "6-5": { "cat": "family", "label": "家庭" },
-    "6-6": { "cat": "family", "label": "家庭" }, "6-7": { "cat": "family", "label": "家庭" },
-    "6-8": { "cat": "family", "label": "家庭" },
-    "6-10": { "cat": "family", "label": "家庭" }, "6-11": { "cat": "family", "label": "家庭" },
-    "6-12": { "cat": "family", "label": "家庭" }, "6-13": { "cat": "family", "label": "家庭" },
-    "6-14": { "cat": "family", "label": "家庭" }, "6-15": { "cat": "family", "label": "家庭" },
-    "6-16": { "cat": "family", "label": "家庭" }, "6-17": { "cat": "family", "label": "家庭" },
-    "6-18": { "cat": "family", "label": "家庭" }
+    "6-5": { "cat": "strategic", "label": "俯卧撑" }
   },
   "wam": {},
   "wamPartners": [],
   "currentScorecardWeek": 1,
-  "_v": 3
+  "_v": 4
 }
